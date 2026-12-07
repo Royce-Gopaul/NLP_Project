@@ -94,7 +94,7 @@ def main():
         model.train()
         tot = 0.0
         for _ in range(a.steps_per_epoch):
-            ys = random.choices(list(by_class), k=a.batch)
+            ys = random.choices(list(by_class), weights=[len(p) ** 0.5 for p in by_class.values()], k=a.batch)
             seqs = [wrap(random_window(random.choice(by_class[y]), a.max_len), special) for y in ys]
             x, att = pad_batch(seqs, special["PAD"])
             y = torch.tensor([l2i[v] for v in ys])
