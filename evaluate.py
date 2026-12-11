@@ -17,7 +17,8 @@ import numpy as np
 import pandas as pd
 
 from recommender import (Catalog, LabelEmbeddingRecommender, LabelRecommender,
-                         Query, RandomRecommender, _resolve_like, parse_query)
+                         Query, RandomRecommender, _resolve_like, parse_query,
+                         periods_for_years)
 
 HERE = Path(__file__).parent
 K = 5
@@ -39,7 +40,7 @@ def build_queries(cat: Catalog):
     queries = [(kind, text, parse_query(text)) for kind, text in TEXT_QUERIES]
     # 3 "more like this" seeds, each with a different mood
     rng = np.random.default_rng(7)
-    moods = cat.df["pred_mood"].unique()[:3]
+    moods = cat.df["pred_mood"].dropna().unique()[:3]
     for mood in moods:
         pid = rng.choice(cat.df[cat.df["pred_mood"] == mood]["piece_id"].values)
         queries.append(("more-like-this", f"More like {pid}", parse_query(f"more like {pid}")))
@@ -54,9 +55,12 @@ def label_match(cat: Catalog, q: Query, piece_id: str) -> bool:
         return False
     if q.period and row["pred_period"] != q.period:
         return False
-    if q.year_range and not (q.year_range[0] <= row["year"] <= q.year_range[1]):
-        return False
-    if q.tempo_range and not (q.tempo_range[0] <= row["tempo_bpm"] <= q.tempo_range[1]):
+    if q.year_range:
+        if cat.has_year and not (q.year_range[0] <= row["year"] <= q.year_range[1]):
+            return False
+        if not cat.has_year and row["pred_period"] not in periods_for_years(q.year_range):
+            return False
+    if q.tempo_range and cat.has_tempo and not (q.tempo_range[0] <= row["tempo_bpm"] <= q.tempo_range[1]):
         return False
     return True
 

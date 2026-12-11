@@ -19,14 +19,21 @@ from typing import Optional
 import numpy as np
 import pandas as pd
 
-MOODS = ["Joyful/Energetic", "Tense/Agitated", "Sad/Melancholic", "Calm/Peaceful"]
-MOOD_PROB_COL = {
-    "Joyful/Energetic": "p_Joyful",
-    "Tense/Agitated": "p_Tense",
-    "Sad/Melancholic": "p_Sad",
-    "Calm/Peaceful": "p_Calm",
+# Label names match the classifier's output (part2_model/build_manifest.py).
+MOODS = ["Joyful", "Tense", "Sad", "Calm"]
+MOOD_PROB_COL = {m: f"p_{m}" for m in MOODS}
+# Folk has no training data yet, so the classifier never predicts it (kept for the parser).
+PERIODS = ["Medieval", "Renaissance", "Baroque", "Classical", "Romantic", "20th century", "Folk"]
+# Rough year spans, used for "from the 1800s" when the catalog has no composition years.
+PERIOD_YEARS = {
+    "Medieval": (500, 1400), "Renaissance": (1400, 1600), "Baroque": (1600, 1750),
+    "Classical": (1750, 1820), "Romantic": (1820, 1900), "20th century": (1900, 2000),
 }
-PERIODS = ["Baroque", "Classical", "Romantic", "20th Century/Modern", "Folk/Traditional"]
+
+
+def periods_for_years(year_range):
+    lo, hi = year_range
+    return [p for p, (a, b) in PERIOD_YEARS.items() if a <= hi and lo < b]
 
 
 # --------------------------------------------------------------------------
@@ -56,17 +63,19 @@ class Query:
 
 
 MOOD_WORDS = {
-    "Joyful/Energetic": ["happy", "joyful", "joy", "upbeat", "energetic", "cheerful", "lively"],
-    "Tense/Agitated": ["tense", "agitated", "angry", "intense", "dramatic", "anxious", "stormy"],
-    "Sad/Melancholic": ["sad", "melancholic", "melancholy", "sorrowful", "gloomy"],
-    "Calm/Peaceful": ["calm", "peaceful", "relaxing", "relaxed", "soothing", "gentle"],
+    "Joyful": ["happy", "joyful", "joy", "upbeat", "energetic", "cheerful", "lively"],
+    "Tense": ["tense", "agitated", "angry", "intense", "dramatic", "anxious", "stormy"],
+    "Sad": ["sad", "melancholic", "melancholy", "sorrowful", "gloomy"],
+    "Calm": ["calm", "peaceful", "relaxing", "relaxed", "soothing", "gentle"],
 }
 PERIOD_WORDS = {
+    "Medieval": ["medieval"],
+    "Renaissance": ["renaissance"],
     "Baroque": ["baroque"],
     "Classical": ["classical"],
     "Romantic": ["romantic"],
-    "20th Century/Modern": ["modern", "20th century", "contemporary"],
-    "Folk/Traditional": ["folk", "traditional"],
+    "20th century": ["modern", "20th century", "20th-century", "contemporary"],
+    "Folk": ["folk", "traditional"],
 }
 
 
@@ -74,7 +83,7 @@ def parse_query(text: str) -> Query:
     """Very simple keyword parser for natural-language queries.
 
     Example: "Give me a song from the 1800s that would put me in a happy mood"
-    -> Query(mood='Joyful/Energetic', year_range=(1800, 1899))
+    -> Query(mood='Joyful', year_range=(1800, 1899))
     """
     t = text.lower()
     q = Query()
@@ -100,9 +109,12 @@ def parse_query(text: str) -> Query:
     elif "moderate" in t:
         q.tempo_range = (80, 120)
 
-    m = re.search(r"\b(?:like|similar to|more like)\s+(P\d+)\b", text, flags=re.I)
+    # piece ids look like P012 (mock data) or maestro_..., m21_bach_..., team_...
+    m = re.search(r"\b(?:like|similar to|more like)\s+(P\d+|[a-z0-9]+_[A-Za-z0-9_]+)",
+                  text, flags=re.I)
     if m:
-        q.like_piece_id = m.group(1).upper()
+        pid = m.group(1)
+        q.like_piece_id = pid.upper() if re.fullmatch(r"p\d+", pid, flags=re.I) else pid
     return q
 
 
@@ -118,6 +130,9 @@ class Catalog:
         norms = np.linalg.norm(self.emb, axis=1, keepdims=True)
         self.emb_norm = self.emb / np.clip(norms, 1e-9, None)  # for cosine similarity
         self.index_of = {pid: i for i, pid in enumerate(self.df["piece_id"])}
+        # real exports may have no year / tempo yet: then those filters are handled differently
+        self.has_year = "year" in self.df and self.df["year"].notna().any()
+        self.has_tempo = "tempo_bpm" in self.df and self.df["tempo_bpm"].notna().any()
 
     def match_mask(self, q: Query, use_tempo=True, use_period=True) -> np.ndarray:
         df = self.df
@@ -127,8 +142,11 @@ class Catalog:
         if q.period and use_period:
             mask &= (df["pred_period"] == q.period).values
         if q.year_range and use_period:
-            mask &= df["year"].between(*q.year_range).values
-        if q.tempo_range and use_tempo:
+            if self.has_year:
+                mask &= df["year"].between(*q.year_range).values
+            else:  # no years: "1800s" -> periods that overlap the 1800s
+                mask &= df["pred_period"].isin(periods_for_years(q.year_range)).values
+        if q.tempo_range and use_tempo and self.has_tempo:
             mask &= df["tempo_bpm"].between(*q.tempo_range).values
         return mask
 
