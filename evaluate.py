@@ -7,7 +7,9 @@ Step 1:  python evaluate.py
     - writes answer_key.csv     -> keep this private until ratings are in
 
 Step 2:  python evaluate.py --score rating_sheet.csv
-    - reads the filled-in ratings (columns rater1..rater4, scores 1-5)
+    or      python evaluate.py --score ratings_rater1.csv ratings_rater2.csv ...
+    - reads the filled-in ratings (columns rater1..rater4, scores 1-5); the per-rater
+      files come from rating_page.html (see make_rating_page.py)
     - prints the average rating per system
 """
 import sys
@@ -106,10 +108,25 @@ def run_eval():
     print(f"Wrote rating_sheet.csv ({len(sheet)} rows to rate), answer_key.csv, label_match_results.csv")
 
 
-def score_ratings(path):
+def load_ratings(paths):
+    """One sheet with every rater column filled; accepts one file per rater
+    (e.g. ratings_rater1.csv ... from rating_page.html) or one combined sheet."""
+    sheet = None
+    for path in paths:
+        df = pd.read_csv(path)
+        cols = [c for c in df.columns if c.startswith("rater")]
+        filled = df[cols].apply(pd.to_numeric, errors="coerce")
+        part = filled.loc[:, filled.notna().any()].assign(row_id=df["row_id"])
+        sheet = part if sheet is None else sheet.merge(part, on="row_id", how="outer",
+                                                       suffixes=("", "_dup"))
+    return sheet
+
+
+def score_ratings(paths):
     key = pd.read_csv(HERE / "answer_key.csv")
-    sheet = pd.read_csv(path)
+    sheet = load_ratings(paths)
     rater_cols = [c for c in sheet.columns if c.startswith("rater")]
+    print(f"raters found: {', '.join(rater_cols)}")
     sheet["mean_rating"] = sheet[rater_cols].apply(pd.to_numeric, errors="coerce").mean(axis=1)
     merged = sheet[["row_id", "mean_rating"]].merge(key[["row_id", "system"]], on="row_id")
     merged["system"] = merged["system"].str.split(" \\| ")
@@ -120,6 +137,6 @@ def score_ratings(path):
 
 if __name__ == "__main__":
     if len(sys.argv) >= 3 and sys.argv[1] == "--score":
-        score_ratings(sys.argv[2])
+        score_ratings(sys.argv[2:])
     else:
         run_eval()
