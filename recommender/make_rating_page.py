@@ -22,7 +22,7 @@ import pandas as pd
 from symusic import Score
 
 HERE = Path(__file__).resolve().parent
-MODEL = HERE / "part2_model"
+MODEL = HERE.parent / "part2_model"
 CLIP_SECONDS = 45
 
 

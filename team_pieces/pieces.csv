@@ -1,0 +1,12 @@
+piece,title,composer_or_origin,is_folk,time_signature,use_pages,status,notes
+piece1,Il Hilwa Di,Sayed Darwish (Egypt),yes,,1;2;3,ok,"page 4 is only a closing rest bar (OMR file has divisions=0), skipped; band arrangement (violin, guitar, bass, drums)"
+piece2,Tell Me Josey Whar You Bin?,American song (19th c.),yes,,1,partial,page 2 has an .omr project but no exported .mxl: re-export from Audiveris
+piece3,Down by the Riverside,English folk song (collected and arranged),yes,,1;2;3,needs fixing,many measures do not add up (5/4 and 6/4 changes misread); fix in MuseScore
+piece4,Lokakuun Polkka (October's Polka),Otto Hotakainen (Finland),yes,2/4,1,ok,time signature missing in OMR output; set from the image
+piece5,Izleglo mi gluvche,Balkan folk song (Macedonia/Bulgaria),yes,7/16,1,ok,time signature missing in OMR output; set from the image
+piece6,Ozhidanie (Expectation Waltz),Russia,yes,3/4,,wrong file,the .mxl is a copy of piece8 page 2; the .omr project is correct: re-export from Audiveris
+piece7,Banjo Breakdown,Scotland,yes,,1;2,ok,3 short measures on page 1 (pickup/repeat endings)
+piece8,On the Alma (Auf der Alma),Tyrol folksong (arr. Granville Bantock),yes,,1;2,ok,4 short measures on page 1
+piece9,From These Dear Mountains (Von meinem Bergli),Swiss folksong (arr. Granville Bantock),yes,3/4,,wrong file,the .mxl is a copy of piece10 page 2; the .omr project is correct: re-export from Audiveris
+piece10,Feng Yang Hua Gu,Chinese traditional (arr. Christian Morris),yes,,1;2,ok,
+test1,"Piano Sonata No. 14 ""Moonlight"", I",Ludwig van Beethoven,no,,1;2;3,needs fixing,page 1: triplets read as plain eighths so most measures are too long; not folk (Classical period)

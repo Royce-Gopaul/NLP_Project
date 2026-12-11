@@ -1,0 +1,537 @@
+% Final report: Transcription and Analysis of Music (CSCI-SHU 376)
+% ACL format (acl.sty and acl_natbib.bst from the official ACL template, in this folder).
+% [preprint] shows author names and page numbers (right for a course report).
+% Use [review] for an anonymous submission or [final] for camera-ready.
+% Pending results are marked with \todo{...} (red). Search for "TODO" before submitting.
+\documentclass[11pt]{article}
+\usepackage[preprint]{acl}
+
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{inconsolata}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{amsmath}
+\usepackage{xcolor}
+
+\newcommand{\todo}[1]{\textcolor{red}{\textbf{[TODO: #1]}}}
+\newcommand{\owner}[1]{\textcolor{blue}{\textit{[#1]}}}
+
+\title{Transcription and Analysis of Music:\\
+From Sheet Music Images to Mood- and Period-Aware Recommendation}
+
+\author{Royce Gopaul \quad Shahd Kamal \quad Rachel Te \quad Catherine Yi \\
+  New York University Shanghai \\
+  CSCI-SHU 376 Natural Language Processing \\
+  \texttt{\todo{emails}}}
+
+\begin{document}
+\maketitle
+
+% ---------------------------------------------------------------------------
+\begin{abstract}
+We treat symbolic music as a language. Part~1 converts images of sheet music into
+digital scores with optical music recognition (OMR). Part~2 tokenizes symbolic music
+with REMI and classifies each piece by historical period (six classes, Medieval to
+20th century) and mood (Joyful, Tense, Sad, Calm), then uses the predicted labels and
+learned embeddings to recommend pieces from natural-language queries.
+A bag-of-tokens logistic regression reaches 0.89 accuracy (0.85 macro F1) on period
+and 0.42 accuracy (0.42 macro F1) on four-way mood, against majority-class baselines
+of 0.36 and 0.24. With composers held out, period accuracy falls to 0.47,
+showing that much of the period signal is composer and source identity. Label-based recommenders satisfy 94\% of query constraints in their
+top-5 results versus 4\% for random selection; a blind human rating study
+\todo{result}. We discuss the confound between period and composer, and the domain
+shift from pop-piano mood data to classical music.
+\todo{OMR headline result from Part 1}
+\end{abstract}
+
+% ---------------------------------------------------------------------------
+\section{Introduction}
+Transcription is central to preserving and sharing music across cultures
+\citep{bhattarai2023review}, yet much music, especially folk and oral traditions,
+survives only on paper and is under-represented in digital archives that focus on
+piano and Western art music. Listeners, meanwhile, often search by feeling
+(``something calm'') or era rather than by title. \todo{tighten; link to RQs}
+
+We ask four research questions:
+\begin{description}
+  \item[RQ1] \owner{Part 1} How accurately can off-the-shelf OMR (Audiveris, oemer)
+    turn sheet music images into MusicXML? \todo{confirm wording}
+  \item[RQ2] Can a model predict the historical period of a piece from its notes alone?
+  \item[RQ3] Can a model predict the mood of a piece, and how well do humans agree on mood?
+  \item[RQ4] Do recommendations built on predicted labels match what listeners want?
+\end{description}
+
+Contributions: \todo{one line each: OMR pipeline and cleaned outputs; REMI-based
+period/mood classifiers with feature analysis; a label scheme and annotation protocol;
+a query-based recommender with a blind human evaluation.}
+
+% ---------------------------------------------------------------------------
+\section{Related Work}
+\paragraph{Optical music recognition and transcription.} \todo{Audiveris, oemer;
+survey of OMR \citep{calvo2020omr}.} Reviews of music transcription note persistent
+problems with instrumentation, pitch ambiguity, tempo variation and annotation
+subjectivity, and a focus on piano and Western vocal music that leaves folk traditions
+under-represented \citep{bhattarai2023review}.
+\paragraph{Music and language.} Rhythm in a culture's music reflects the rhythm of its
+language \citep{patel2003rhythm}, and musical structure can be mapped to linguistic
+structure \citep{berlingerio2018mapping}, motivating NLP methods for symbolic music.
+Sheet music has been modeled as a language with AWD-LSTM, GPT-2 and RoBERTa on a
+``bootleg score'' representation \citep{ji2021instrument}.
+\paragraph{Symbolic music tokenization and language models.} REMI
+\citep{huang2020pop}; MidiTok \citep{fradet2021miditok}; \todo{MusicBERT / MidiBERT}.
+\paragraph{Music emotion recognition.} Russell's circumplex \citep{russell1980circumplex};
+EMOPIA \citep{hung2021emopia}. \todo{1--2 more}
+\paragraph{Style and period classification.} \todo{composer/style classification from
+symbolic data}
+\paragraph{Music recommendation.} \todo{content-based vs.\ collaborative filtering;
+label- and embedding-based retrieval}
+
+% ---------------------------------------------------------------------------
+\section{Part 1: Optical Music Recognition}
+\owner{Shahd, Rachel}
+\subsection{Pipeline}
+\todo{Input images, Audiveris and oemer settings, MusicXML output.}
+\subsection{Evaluation}
+\todo{Metric (e.g.\ note-level accuracy / edit distance), test pages, results table.}
+\subsection{Cleaning the outputs}
+\owner{Catherine} The team transcribed 10 folk pieces from several traditions
+(Egypt, Finland, the Balkans, Russia, Switzerland and Tyrol, Scotland, England, the
+United States and China) plus one classical test piece (Beethoven's ``Moonlight''
+Sonata, first movement), one Audiveris output per page. Pages were merged into one
+score per piece. Common OMR errors: exported files assigned to the wrong piece (2 of
+10), missing time signatures (2), a page with zero divisions, missed tuplets (most
+measures of the Beethoven page are too long), and misread meter changes.
+\todo{before/after counts of measures whose length does not match the time signature,
+after manual correction in MuseScore}
+
+% ---------------------------------------------------------------------------
+\section{Part 2: Data and Label Scheme}
+
+\subsection{Label scheme}
+\paragraph{Mood.} Four classes following the quadrants of Russell's valence--arousal
+circumplex, matching EMOPIA's quadrants:
+\textbf{Joyful} (positive valence, high arousal; EMOPIA Q1),
+\textbf{Tense} (negative, high; Q2),
+\textbf{Sad} (negative, low; Q3) and
+\textbf{Calm} (positive, low; Q4).
+A labeling guide with definitions and examples was written for annotators
+(Appendix~\ref{app:guide}).
+
+\paragraph{Period.} Six classes: Medieval, Renaissance, Baroque, Classical, Romantic,
+and 20th century. Period is assigned from the composer with a fixed composer-to-period
+table (e.g.\ Beethoven $\rightarrow$ Classical, Scriabin and Debussy $\rightarrow$
+20th century). Medieval and Renaissance are kept because the music21 corpus provides
+them. A Folk/Traditional class was planned, but no labeled source was available, so
+the classifier does not predict it \todo{confirm: drop Folk, or keep as future work}.
+
+\subsection{Sources}
+Table~\ref{tab:data} summarizes the data.
+\begin{itemize}
+  \item \textbf{music21 corpus} \citep{cuthbert2010music21}: Bach chorales, Palestrina,
+    Josquin, Monteverdi, Trecento (Medieval) pieces, and some Mozart, Haydn and
+    Beethoven, converted from MusicXML/kern to MIDI. Period labels only.
+  \item \textbf{MAESTRO v3} \citep{hawthorne2019maestro}: virtuoso piano performances;
+    1{,}262 performances of 762 distinct works by composers in our period table.
+    Period labels only.
+  \item \textbf{EMOPIA 2.2} \citep{hung2021emopia}: 1{,}071 pop-piano clips from
+    387 songs with quadrant (mood) labels. Mood labels only.
+  \item \textbf{Team pieces}: the cleaned OMR outputs from Part~1
+    \todo{number, labels}.
+\end{itemize}
+
+\begin{table*}[t]
+\centering
+\small
+\begin{tabular}{lrrrl}
+\toprule
+Source & Pieces & Groups & Train / Val / Test & Labels \\
+\midrule
+music21 & 715 & 715 & 548 / 71 / 96 & period \\
+MAESTRO & 1{,}262 & 762 & 937 / 157 / 168 & period \\
+EMOPIA & 1{,}071 & 387 & 777 / 86 / 208 & mood \\
+Team (OMR) & \todo{} & & & \todo{} \\
+\midrule
+Total & 3{,}048 & & & \\
+\bottomrule
+\end{tabular}
+\caption{Data. A \emph{group} is a work (all MAESTRO performances of the same
+piece, all EMOPIA clips of the same song); splits are assigned per group by hashing,
+so no work appears in two splits.}
+\label{tab:data}
+\end{table*}
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lrrr}
+\toprule
+Period & Train & Val & Test \\
+\midrule
+Medieval & 81 & 6 & 13 \\
+Renaissance & 145 & 21 & 33 \\
+Baroque & 453 & 74 & 66 \\
+Classical & 156 & 48 & 44 \\
+Romantic & 587 & 68 & 95 \\
+20th century & 63 & 11 & 13 \\
+\midrule
+\multicolumn{4}{l}{\emph{Mood (EMOPIA)}} \\
+Joyful & 188 & 11 & 47 \\
+Tense & 175 & 25 & 63 \\
+Sad & 183 & 22 & 48 \\
+Calm & 231 & 28 & 50 \\
+\bottomrule
+\end{tabular}
+\caption{Label counts per split.}
+\label{tab:labels}
+\end{table}
+
+\subsection{Human annotation}
+To test mood prediction on classical music, for which no mood labels exist, we
+sampled 48 pieces from the catalog (8 per period, at most one performance per work)
+and asked \todo{N} annotators to label each with one of the four moods.
+Annotators listened to the first 45 seconds in a browser page that hid the title,
+composer and model prediction. We report pairwise Cohen's $\kappa$ and Fleiss'
+$\kappa$, and take the majority label (ties discarded) as the reference.
+\todo{results in Section~\ref{sec:moodhuman}}
+
+% ---------------------------------------------------------------------------
+\section{Part 2: Tokenization and Models}
+\owner{model code: Royce}
+
+\subsection{REMI tokenization}
+All MIDI files are tokenized with REMI \citep{huang2020pop} via MidiTok
+(vocabulary of 266 tokens: bar, position, pitch, duration and chord tokens).
+Three choices remove shortcuts that would reveal the \emph{source} rather than
+the music: (1) velocities are dropped, since scores have flat dynamics but MAESTRO
+performances do not; (2) tempo and time-signature tokens are dropped, since tempo
+markings are inconsistent across sources; (3) all parts are merged into one track
+and instrument tokens are disabled, so the model cannot learn ``choir = Renaissance''.
+No BPE is applied, so tokens remain interpretable.
+
+\subsection{Baselines}
+\textbf{Majority class} predicts the most frequent training label.
+\textbf{Bag of tokens}: each piece is a vector of token counts, $\log(1+x)$-scaled,
+fed to a class-balanced logistic regression. Its weights give per-class feature
+importance.
+
+\subsection{Transformer model}
+\todo{Small BERT pretrained with masked token prediction and fine-tuned per task;
+shuffle test and token ablation. If not run: state that it was cut for time.}
+
+% ---------------------------------------------------------------------------
+\section{Part 2: Classification Results}
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{llrr}
+\toprule
+Task & Model & Accuracy & Macro F1 \\
+\midrule
+\multirow{3}{*}{\shortstack[l]{Period\\(6 cl., $n{=}264$)}}
+ & Majority (Romantic) & 0.360 & 0.088 \\
+ & Bag of tokens + LR & 0.890 & 0.853 \\
+ & BERT & \todo{} & \todo{} \\
+\midrule
+\multirow{3}{*}{\shortstack[l]{Mood\\(4 cl., $n{=}208$)}}
+ & Majority (Calm) & 0.240 & 0.097 \\
+ & Bag of tokens + LR & 0.423 & 0.424 \\
+ & BERT & \todo{} & \todo{} \\
+\bottomrule
+\end{tabular}
+\caption{Test-split results. Mood is evaluated on EMOPIA (pop piano).}
+\label{tab:results}
+\end{table}
+
+\subsection{Period}
+The bag-of-tokens model reaches 0.89 accuracy and 0.85 macro F1
+(Table~\ref{tab:results}). Per-class F1 is high for Renaissance (0.99), Baroque
+(0.97), Medieval (0.96) and Classical (0.92), lower for Romantic (0.86) and weakest
+for 20th century (0.42). The main confusion is Romantic $\leftrightarrow$ 20th century:
+11 Romantic pieces are predicted 20th century and 6 of 13 20th-century pieces are
+predicted Romantic. This is musically plausible (late Romantic and early
+20th-century piano music overlap, e.g.\ Scriabin) and the 20th-century class is
+small.
+\paragraph{Composer-held-out evaluation.} Because period is assigned from the
+composer, a high score could mean the model recognizes composers rather than periods.
+We compare two 5-fold cross-validations over all 1{,}977 period-labeled pieces: folds
+split by work (as in the main split) and folds split by composer, so that no test
+composer is seen in training (Table~\ref{tab:composer}). Accuracy drops from 0.91 to
+0.47 and macro F1 from 0.88 to 0.37. Some periods cannot be tested this way: Medieval
+comes from a single group of composers (the music21 Trecento collection) and
+Renaissance from only two, so holding them out removes the period from training.
+The confusions also reveal a \emph{source} effect: with Bach held out, 319 of 593
+Baroque pieces (mostly music21 Bach chorales) are predicted Medieval, i.e.\ the
+nearest training material is other four-part vocal scores from the same corpus.
+Restricting to MAESTRO (one source, piano only, 4 periods, 1{,}262 performances)
+removes that cue: accuracy falls from 0.86 (by work) to 0.55 (by composer), below the
+0.59 of always predicting Romantic, while macro F1 (0.37) stays above the majority
+baseline; 20th century collapses to F1 0.01. We conclude that much of the headline
+period score reflects composer and source identity, and only a modest part
+generalizes to unseen composers.
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lrrrr}
+\toprule
+& \multicolumn{2}{c}{All sources} & \multicolumn{2}{c}{MAESTRO only} \\
+Folds split by & work & composer & work & composer \\
+\midrule
+Majority acc. & 0.38 & 0.05$^\ast$ & 0.59 & 0.59 \\
+Accuracy & 0.91 & 0.47 & 0.86 & 0.55 \\
+Macro F1 & 0.88 & 0.37 & 0.80 & 0.37 \\
+\midrule
+\multicolumn{5}{l}{\emph{F1 per period}} \\
+Medieval & 0.99 & 0.00 & -- & -- \\
+Renaissance & 0.99 & 0.61 & -- & -- \\
+Baroque & 0.95 & 0.26 & 0.88 & 0.34 \\
+Classical & 0.87 & 0.44 & 0.88 & 0.44 \\
+Romantic & 0.90 & 0.72 & 0.89 & 0.68 \\
+20th century & 0.56 & 0.21 & 0.55 & 0.01 \\
+\midrule
+Composers & \multicolumn{2}{c}{1 / 2 / 9 / 5 / 32 / 4} & & \\
+\bottomrule
+\end{tabular}
+\caption{Period, bag of tokens, 5-fold cross-validation. ``Composers'' is the number
+of distinct composers per period (Medieval to 20th century). $^\ast$When a large
+composer such as Bach forms its own fold, the training majority changes, so the
+majority baseline is not comparable across splits.}
+\label{tab:composer}
+\end{table}
+\todo{Top tokens per class and a short interpretation.}
+
+\subsection{Mood}
+On EMOPIA the bag-of-tokens model reaches 0.42 accuracy and 0.42 macro F1
+against 0.24 for the majority class. Tense (F1 0.45) and Joyful (0.48), the
+high-arousal classes, are easier than Sad (0.35) and Calm (0.41); Sad and Calm are
+most often confused with each other, as expected from their shared low arousal.
+\todo{Top tokens per class.}
+
+\subsection{Out-of-domain: transcribed folk pieces}
+\label{sec:folk}
+We ran the models, trained on all labeled data, on the 8 folk pieces transcribed in
+Part~1 that were complete after merging pages, and on the Beethoven page as a check
+(Table~\ref{tab:folk}). The Beethoven sonata is correctly called Classical (probability
+1.00). Folk is not a class the model knows; it assigns 5 of 8 folk pieces to Baroque,
+2 to Classical and 1 to Medieval, often with high confidence (up to 0.98). A plausible
+reason, consistent with the source effect above, is that these are quantized
+score-derived MIDI files with simple homophonic textures, like the music21 Bach
+chorales that dominate the Baroque class. Predicted moods are spread (Joyful 3,
+Tense 3, Sad 2), with low confidence (0.31--0.46). This supports treating Folk as a
+user-provided tag rather than a prediction (Section~\ref{sec:demo}).
+\todo{check the predicted moods against our own listening}
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{llll}
+\toprule
+Piece & Origin & Period (p) & Mood (p) \\
+\midrule
+Il Hilwa Di & Egypt & Baroque (.98) & Joyful (.35) \\
+Tell Me Josey\dots & USA & Medieval (.45) & Tense (.33) \\
+Down by the Riverside & England & Baroque (.60) & Tense (.31) \\
+Lokakuun Polkka & Finland & Classical (.85) & Tense (.40) \\
+Izleglo mi gluvche & Balkans & Baroque (.54) & Sad (.46) \\
+Banjo Breakdown & Scotland & Classical (.91) & Sad (.38) \\
+On the Alma & Tyrol & Baroque (.92) & Joyful (.35) \\
+Feng Yang Hua Gu & China & Baroque (.98) & Joyful (.38) \\
+\midrule
+Moonlight Sonata, I & Beethoven & Classical (1.00) & Tense (.53) \\
+\bottomrule
+\end{tabular}
+\caption{Predictions for the transcribed pieces (OMR output, not yet hand-corrected).}
+\label{tab:folk}
+\end{table}
+
+\subsection{Mood on classical music vs.\ human labels}
+\label{sec:moodhuman}
+\todo{Inter-annotator agreement: pairwise Cohen's $\kappa$ = ?, Fleiss' $\kappa$ = ?.
+Model accuracy against the human majority label = ?. Compare to the human ceiling.}
+
+% ---------------------------------------------------------------------------
+\section{Recommender}
+\owner{Catherine}
+
+\subsection{Catalog export}
+The recommender works over a catalog of the 1{,}977 classical pieces (music21 and
+MAESTRO; EMOPIA clips are used for training only). Every piece receives a predicted
+period, a predicted mood with class probabilities, and a 32-dimensional embedding.
+To avoid labeling a piece with a model that was trained on it, predictions for
+labeled pieces are made out of fold (5-fold cross-validation grouped by work);
+out-of-fold period accuracy is 0.91. Embeddings are a truncated SVD of the
+L2-normalized log token counts.
+
+\paragraph{Domain shift.} The mood model is trained on short pop clips but applied
+to long classical pieces. With the baseline features it labeled about 95\% of the
+catalog Tense. Switching the mood model to length-normalized features (square-root
+counts, L2-normalized) reduced this skew and also improved EMOPIA test accuracy
+(0.50 vs.\ 0.42). The resulting catalog distribution is still uneven:
+Tense 1{,}122, Joyful 559, Sad 228, Calm 68. By period: Romantic 706,
+Baroque 585, Classical 265, Renaissance 203, 20th century 119, Medieval 99.
+
+\subsection{Query parsing}
+A keyword parser maps a natural-language query to constraints: mood (e.g.\
+``happy'', ``upbeat'' $\rightarrow$ Joyful), period (``baroque'', ``modern''),
+a year range (``from the 1800s''), a tempo range (``slow'', ``fast''), or a seed
+piece (``more like X''). Because the catalog has no composition years, a year range
+is mapped to the periods that overlap it (1800s $\rightarrow$ Classical, Romantic).
+The catalog has no reliable tempo either (MAESTRO MIDI files carry a default
+120~BPM), so tempo constraints are currently ignored.
+
+\subsection{Three systems}
+\begin{enumerate}
+  \item \textbf{Random}: $k$ random pieces (lower bound).
+  \item \textbf{Label-only}: keep pieces whose predicted labels match every
+    constraint, rank by the model's probability for the requested mood.
+  \item \textbf{Label + embeddings}: same filter; rank by
+    $0.7 \cdot \cos(\mathbf{e}_i, \mathbf{q}) + 0.3 \cdot p(\text{mood})$, where
+    $\mathbf{q}$ is the seed piece's embedding or the centroid of matching pieces.
+    If fewer than $k$ pieces match, it falls back to the mood-only pool and then to
+    nearest neighbours in embedding space.
+\end{enumerate}
+
+% ---------------------------------------------------------------------------
+\section{Recommender Evaluation (RQ4)}
+\owner{Catherine}
+
+\subsection{Setup}
+We use 10 test queries: four mood+period queries (e.g.\ ``I want a calm baroque
+piece''), three mood+tempo queries (``A slow sad piece'') and three
+``more like this'' queries with seed pieces of different predicted moods. Each
+system returns its top~5.
+
+\subsection{Label match}
+Label match is the share of the top~5 whose \emph{predicted} labels satisfy the
+query (Table~\ref{tab:labelmatch}). It checks that the systems do what they are
+designed to do, not that the recommendations are good, since it uses the same
+predicted labels the systems filter on.
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lrrr}
+\toprule
+Query type & Random & Label-only & Label + emb. \\
+\midrule
+Mood + period (4) & 0.00 & 0.85 & 0.85 \\
+Mood + tempo (3)$^\dagger$ & 0.07 & 1.00 & 1.00 \\
+More like this (3) & 0.07 & 1.00 & 1.00 \\
+\midrule
+All (10) & 0.04 & 0.94 & 0.94 \\
+\bottomrule
+\end{tabular}
+\caption{Label match of the top~5. $^\dagger$Tempo is not yet in the catalog, so
+these queries are effectively mood-only.}
+\label{tab:labelmatch}
+\end{table}
+
+\subsection{Blind human ratings}
+The 125 distinct (query, piece) pairs returned by the three systems were shuffled
+and presented without system names in a browser page that plays the first
+45 seconds of each piece (and of the seed piece for ``more like this'' queries).
+\todo{N=4} raters scored how well each piece fits its query on a 1--5 scale. A piece
+returned by two systems counts for both.
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lrr}
+\toprule
+System & Mean rating (1--5) & $n$ ratings \\
+\midrule
+Random & \todo{} & \todo{} \\
+Label-only & \todo{} & \todo{} \\
+Label + embeddings & \todo{} & \todo{} \\
+\bottomrule
+\end{tabular}
+\caption{Human ratings. \todo{significance test, e.g.\ paired Wilcoxon over queries}}
+\label{tab:ratings}
+\end{table}
+
+\todo{Discussion: does Label + embeddings beat Label-only, and both beat Random?
+Which query types fail?}
+
+% ---------------------------------------------------------------------------
+\section{Demo}
+\label{sec:demo}
+\owner{Catherine}
+The demo has two flows. \textbf{Search}: the user types a query, sees the parsed
+constraints and the top-5 pieces with predicted mood and period and a player.
+\textbf{Contribute}: the user uploads a digitized piece (MusicXML or MIDI, e.g.\ the
+output of Part~1), which is tokenized, embedded with the saved SVD projection and
+classified for mood and period. Before it joins the catalog, the user can tick a
+\emph{Folk} flag. Folk is therefore a user-provided tag, never a model prediction:
+the recommender filters on the flag for ``folk'' queries, while the predicted period
+is kept, which shows how the classical-trained model perceives folk music. Our 10
+transcribed folk pieces are the demo's example uploads and seeds for ``more like
+this'' queries. This realizes the proposal's goal of a dataset that grows to include
+music not previously digitized.
+\todo{Built on Shahd's site; screenshot as Figure~1.}
+
+% ---------------------------------------------------------------------------
+\section{Conclusion}
+\todo{Two or three sentences per part, plus future work: human-labeled classical mood
+data, composer-held-out evaluation, composition years from a metadata source, tempo
+estimation from note density, a learned query parser.}
+
+% ---------------------------------------------------------------------------
+\section*{Limitations}
+\begin{itemize}
+  \item \textbf{Period vs.\ composer confound.} Period labels come from the composer,
+    and each period is dominated by few composers and sources (e.g.\ Baroque is mostly
+    Bach chorales from music21; Romantic is entirely MAESTRO piano). The model may be
+    identifying composer or source rather than period: with composers held out,
+    accuracy falls from 0.91 to 0.47 (Table~\ref{tab:composer}).
+  \item \textbf{Mood domain shift.} Mood is learned from EMOPIA pop-piano clips and
+    applied to classical music of very different length and texture. Predictions skew
+    toward Tense, and Calm and Sad are rare in the catalog.
+  \item \textbf{Small test sets.} Some period classes have only 13 test pieces;
+    the human evaluation uses 10 queries and \todo{4} raters.
+  \item \textbf{No years or tempo.} The catalog lacks composition years and reliable
+    tempo, so year queries fall back to periods and tempo constraints are ignored.
+  \item \textbf{No Folk class.} No labeled folk source was available for training
+    (the folk audio datasets named in the proposal were not used), so Folk is a
+    user-provided flag rather than a predicted period, and our 10 folk pieces are an
+    out-of-domain test only; the model calls most of them Baroque
+    (Section~\ref{sec:folk}).
+  \item \textbf{Metadata errors.} MAESTRO's metadata lists Debussy's
+    \emph{Pr\'eludes, Book~II} under Chopin, so those performances carry a wrong
+    period label (Romantic instead of 20th century); other such errors may exist.
+  \item \textbf{Keyword query parser.} Only listed words are understood; negation
+    and paraphrase are not handled.
+  \item \textbf{No transformer comparison} \todo{remove if BERT results are added}.
+\end{itemize}
+
+
+\section*{Contributions}
+\todo{Shahd: \dots; Rachel: \dots; Royce: model, tokenization, baselines and analysis
+code; Catherine: label scheme, annotation, recommender and evaluation (RQ4), demo,
+OMR clean-up, report lead.}
+
+\bibliography{references}
+
+\appendix
+\section{Mood labeling guide}
+\label{app:guide}
+\todo{Paste label\_guide.md: definitions, examples, how to handle mixed moods.}
+
+\section{Test queries}
+\begin{enumerate}
+  \item Give me a song from the 1800s that would put me in a happy mood
+  \item I want a calm baroque piece
+  \item Something sad and romantic
+  \item A tense modern piece
+  \item A slow sad piece
+  \item A fast joyful piece
+  \item Something calm and slow
+  \item[8--10.] More like \emph{seed piece} \todo{list the three seeds}
+\end{enumerate}
+
+\end{document}
