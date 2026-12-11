@@ -1,0 +1,6 @@
+
+# Part 2 generated files
+part2_model/data/
+part2_model/checkpoints/
+part2_model/results/
+__pycache__/
