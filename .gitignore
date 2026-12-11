@@ -20,11 +20,5 @@ recommender/mood_*.csv
 team_pieces/originals/**/*.png
 *.pkl
 
-# LaTeX build files
-report/*.aux
-report/*.bbl
-report/*.blg
-report/*.log
-report/*.out
-report/*.pdf
-report/*.synctex.gz
+# Report drafts are kept out of the code repo (edited in Overleaf)
+report/

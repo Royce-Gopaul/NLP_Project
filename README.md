@@ -29,13 +29,12 @@ NLP_Project/
 │   ├── evaluate.py            10 test queries, label-match score, blind rating sheet, scoring of ratings
 │   ├── make_rating_page.py    listening page for the blind recommender ratings (RQ4)
 │   └── make_annotation_page.py listening page for human mood labels, merge + compare with the model
-├── team_pieces/               Part 1 output used in Part 2 (10 folk pieces + 1 classical test page)
-│   ├── pieces.csv             title, origin, folk flag, pages, status of each piece
-│   ├── originals/             Audiveris output per page (.mxl, .omr); page images live in the team Drive
-│   ├── merged/                one MusicXML + MIDI per piece (built by merge_pages.py)
-│   ├── merge_pages.py         join pages, fix missing time signatures, report bad measures
-│   └── FIXES.md               measures still to correct by hand, files to re-export from Audiveris
-└── report/                    final report (ACL format): report.tex, references.bib, acl.sty, acl_natbib.bst
+└── team_pieces/               Part 1 output used in Part 2 (10 folk pieces + Beethoven test piece)
+    ├── pieces.csv             title, origin, folk flag, pages, status of each piece
+    ├── originals/             Audiveris output per page (.mxl, .omr); page images live in the team Drive
+    ├── merged/                one MusicXML + MIDI per piece (built by merge_pages.py)
+    ├── merge_pages.py         join pages, fix missing time signatures, report bad measures
+    └── FIXES.md               measures still to correct by hand, files to re-export from Audiveris
 ```
 
 Generated files (data, catalog, rating sheets, HTML pages) are not committed; see `.gitignore`.
@@ -87,10 +86,10 @@ Team pieces: `python team_pieces/merge_pages.py` (from the repo root).
 | Mood, EMOPIA test (208 clips) | 0.24 acc | 0.42 acc / 0.42 macro F1 |
 
 Recommender label match (top 5): Label-only 0.94, Label + embeddings 0.94, Random 0.04.
-Human ratings and mood agreement are pending. See `report/report.tex`.
+Human ratings and mood agreement are pending. The report draft (ACL format) is kept outside the repo, in Overleaf.
 
 ## Branches
 
 - `main`: the integrated project.
 - `part2-model`: Royce's original model code.
-- `part2-recommender`: Part 2 data, recommender, studies, team pieces and report (this work).
+- `part2-recommender`: Part 2 data, recommender, studies and team pieces (merged into main).
