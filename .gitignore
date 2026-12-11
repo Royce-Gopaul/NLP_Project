@@ -1,6 +1,30 @@
-
-# Part 2 generated files
+# Part 2 generated files (rebuild with the commands in README.md)
 part2_model/data/
 part2_model/checkpoints/
 part2_model/results/
 __pycache__/
+.DS_Store
+
+# Recommender outputs: rebuild with export_catalog.py / evaluate.py / make_*_page.py
+recommender/catalog.csv
+recommender/embeddings.npy
+recommender/label_match_results.csv
+recommender/*.html
+# Blind study files: the answer key must stay hidden from raters; filled sheets hold people's ratings
+recommender/answer_key.csv
+recommender/rating_sheet.csv
+recommender/ratings_*.csv
+recommender/mood_*.csv
+
+# Large or derived OMR files (page images and oemer pickles stay in the team Drive folder)
+team_pieces/originals/**/*.png
+*.pkl
+
+# LaTeX build files
+report/*.aux
+report/*.bbl
+report/*.blg
+report/*.log
+report/*.out
+report/*.pdf
+report/*.synctex.gz

@@ -1,6 +1,6 @@
 """Step 6: export the recommender's inputs from the baseline classifier.
 
-Writes (by default next to recommender.py, in the repo root):
+Writes (by default to ../recommender/, next to recommender.py):
   catalog.csv     piece_id,title,composer,source,year,pred_mood,pred_period,tempo_bpm,
                   p_Joyful,p_Tense,p_Sad,p_Calm
   embeddings.npy  one 32-dim vector per catalog row, same order
@@ -40,6 +40,7 @@ from common import load_pieces, seed_everything
 
 MOODS = ["Joyful", "Tense", "Sad", "Calm"]
 REPO = Path(__file__).resolve().parent.parent
+OUT = REPO / "recommender"
 
 
 def make_clf():
@@ -108,7 +109,7 @@ def title_composer(df):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--out-dir", default=str(REPO), help="where to write catalog.csv / embeddings.npy")
+    ap.add_argument("--out-dir", default=str(OUT), help="where to write catalog.csv / embeddings.npy")
     ap.add_argument("--dim", type=int, default=32, help="embedding size")
     ap.add_argument("--mood-features", choices=["sqrtfreq", "log"], default="sqrtfreq",
                     help="sqrtfreq = length-normalized (default); log = same as baseline.py")

@@ -5,13 +5,13 @@
 2) Each annotator opens annotation_page.html, picks their name, listens to each
    piece (first 45 s), picks Joyful / Tense / Sad / Calm, and downloads
    mood_<name>.csv. Titles and model predictions are hidden on purpose.
-3) Merge the files into the format agreement.py reads (path + one column per annotator):
+3) Merge the files (run from recommender/) into the format agreement.py reads (path + one column per annotator):
        python make_annotation_page.py --merge mood_catherine.csv mood_shahd.csv ...
-       -> part2_model/data/mood_annotations.csv
+       -> ../part2_model/data/mood_annotations.csv
 4) From part2_model:
        python agreement.py data/mood_annotations.csv      (kappa + majority labels)
 5) Compare the model with the humans:
-       python make_annotation_page.py --compare part2_model/data/mood_annotations_agreed.csv
+       python make_annotation_page.py --compare ../part2_model/data/mood_annotations_agreed.csv
 
 Note on build_manifest.py --team: these pieces are already in the manifest (MAESTRO /
 music21), so adding them with --team would create duplicates under new ids, possibly
@@ -27,7 +27,7 @@ import pandas as pd
 from make_rating_page import CLIP_SECONDS, clip_midi
 
 HERE = Path(__file__).resolve().parent
-MODEL = HERE / "part2_model"
+MODEL = HERE.parent / "part2_model"
 ANNOTATORS = ["catherine", "shahd", "rachel", "royce"]
 MOODS = ["Joyful", "Tense", "Sad", "Calm"]
 PERIODS = ["Medieval", "Renaissance", "Baroque", "Classical", "Romantic", "20th century"]
