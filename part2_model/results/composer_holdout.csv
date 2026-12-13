@@ -1,0 +1,3 @@
+split,majority acc,acc,macro F1,macro F1 (testable),Medieval,Renaissance,Baroque,Classical,Romantic,20th century
+by work,0.379,0.906,0.875,0.851,0.995,0.988,0.953,0.873,0.895,0.549
+by composer,0.023,0.479,0.365,0.438,0.0,0.611,0.257,0.459,0.73,0.133
