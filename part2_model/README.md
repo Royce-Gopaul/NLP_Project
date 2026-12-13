@@ -31,6 +31,8 @@ Every script prints `--help`.
 | 5b. Ablation | `python finetune.py --task period --no-pretrain` | same model without pretraining (our version of Ji's 34.5 → 42.9) |
 | 6. Analysis | `python analyze.py --task period` | shuffle test (RQ3) + token-type ablation |
 | Labels | `python agreement.py data/mood_annotations.csv` | Cohen's / Fleiss' kappa + majority labels |
+| 7. Catalog | `python export_catalog.py` | `../recommender/catalog.csv`, `embeddings.npy` for the recommender |
+| 8. Extra tests | `python composer_holdout.py [--source maestro]`, `python folk_test.py` | period with composers held out; predictions for `../team_pieces/merged/` |
 
 Every score is appended to `results/results.jsonl`, so you can build the RQ3 table from that file.
 
