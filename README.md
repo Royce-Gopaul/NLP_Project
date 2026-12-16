@@ -33,6 +33,9 @@ NLP_Project/
 └── team_pieces/               Part 1 output used in Part 2 (10 folk pieces + Beethoven test piece)
     ├── pieces.csv             title, origin, folk flag, pages, status of each piece
     ├── originals/             Audiveris output per page (.mxl, .omr); page images live in the team Drive
+    ├── corrected/             hand-corrected scores, used to compare accuracy of Audiveris output
+    ├── compare_omr.py         compare the hand-corrected score and raw Audiveris output with music21
+    ├── omr_results.csv        prints precision, recall, accuracy and error rate and saves to csv
     ├── merged/                one MusicXML + MIDI per piece (built by merge_pages.py)
     ├── merge_pages.py         join pages, fix missing time signatures, report bad measures
     └── FIXES.md               measures still to correct by hand, files to re-export from Audiveris
@@ -89,6 +92,21 @@ python add_piece.py --remove user_feng_yang_hua_gu   # undo
 ```
 
 From Python: `from add_piece import add_piece, remove_piece`.
+
+## OMR evaluation (Part 1)
+
+`team_pieces/corrected/` holds hand-corrected versions of the page-level Audiveris files in `team_pieces/originals/`. To compare them, run from the repo root:
+
+```bash
+pip install music21
+python team_pieces/compare_omr.py team_pieces/corrected team_pieces/originals
+```
+
+Files are matched by name, ignoring case, underscores, hyphens, spaces and a trailing `corrected` (`piece1pg1corrected.mxl` matches `piece1_pg1.mxl`). A note is correct only if its pitch, length and position in the measure all match.
+
+The script writes `omr_results.csv` to the folder you run it from; the saved copy is `team_pieces/omr_results.csv`. It has note counts, error types, precision, recall, accuracy and error rate for each page, plus a pooled `ALL` row.
+
+`piece1_pg4` (a cadenza page with no notes in our files) produces unreadable MusicXML and is skipped.
 
 ## GitHub Pages demo
 
