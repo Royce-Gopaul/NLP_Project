@@ -182,7 +182,7 @@ footer a{color:#ffc5d6}
 <body>
 
 <nav aria-label="Sections">
-  <a href="#top">Home</a><a href="#problem">Problem</a><a href="#approach">Approach</a><a href="#questions">Questions</a><a href="#data">Data</a><a href="#process">Process &amp; Docs</a><a href="#demo">Demo</a><a href="#team">Team</a>
+  <a href="#top">Introduction</a><a href="#related-work">Related Work</a><a href="#approach">Methodology</a><a href="#questions">Evaluation Approach</a><a href="#data">Experimental Setup (Datasets &amp; Models)</a><a href="#findings">Findings and Implications</a><a href="#process">Process &amp; Docs</a><a href="#demo">Demo</a><a href="#team">Team</a>
 </nav>
 
 <!-- HERO -->
@@ -224,7 +224,7 @@ footer a{color:#ffc5d6}
   <img class="corner bl" src="assets/sheet-fragment.png" alt="">
   <svg class="wave top" viewBox="0 0 1440 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H1440V20C1200 80 960 0 720 28S240 70 0 20Z"/></svg>
   <div class="wrap">
-    <div class="eyebrow">Why it matters</div>
+    <div class="eyebrow">Introduction</div>
     <h2 class="rv">A page of music is <em>not searchable</em></h2>
     <div class="split" style="grid-template-columns:1fr;max-width:720px">
       <div class="rv">
@@ -236,13 +236,50 @@ footer a{color:#ffc5d6}
   </div>
 </section>
 
+<!-- RELATED WORK -->
+<section id="related-work" class="s-cream" style="--prev:#f1eafd">
+  <div class="wrap">
+    <div class="eyebrow">Related Work</div>
+    <h2 class="rv">What exists, <em>what’s missing</em></h2>
+    <div class="tw rv"><table>
+      <thead><tr><th>Paper</th><th>What it does</th><th>Task</th><th>What’s missing</th></tr></thead>
+      <tbody>
+        <tr><td>Bhattarai &amp; Lee (2023)</td><td>Reviews music transcription</td><td>Audio to notation</td><td>Stops at transcription; folk and non-Western music underrepresented</td></tr>
+        <tr><td>Berlingerio &amp; Bonin (2018)</td><td>Treats MIDI chords like words (Zipf’s law)</td><td>Text-style comparison</td><td>No classification; no input quality checks</td></tr>
+        <tr><td>Ji, Yang &amp; Tsai (2021)</td><td>Classifies instrument from sheet music images</td><td>8-class instrument prediction</td><td>Not mood or period; drops rhythm and duration</td></tr>
+        <tr><td>Patel &amp; Daniele (2003)</td><td>Compares rhythm in English and French music</td><td>Rhythm statistics</td><td>No ML; two countries, one era, rhythm only</td></tr>
+      </tbody>
+    </table></div>
+    <div class="grid g2 rv" style="margin-top:26px">
+      <div class="card">
+        <span class="tag">Part 1</span>
+        <h3>Related work: transcription</h3>
+        <ul class="clean muted">
+          <li>Most transcription research starts from audio (Bhattarai &amp; Lee, 2023).</li>
+          <li>Ji et al. (2021) turn sheet music images into “bootleg scores”, which drop rhythm and note length.</li>
+        </ul>
+        <p style="margin-top:12px"><b>The gap:</b> going from scanned pages to full digital notes, with accuracy we can measure.</p>
+      </div>
+      <div class="card">
+        <span class="tag">Part 2</span>
+        <h3>Related work: classification</h3>
+        <ul class="clean muted">
+          <li>Ji et al. treat music as “words” and add a pre-trained language model, which gives a working classifier.</li>
+          <li>Patel &amp; Daniele show that rhythm in written music reflects culture, so period can be learned from notes.</li>
+        </ul>
+        <p style="margin-top:12px"><b>The gap:</b> nobody labels mood or period this way yet, and that is where our project fits.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- APPROACH -->
 <section id="approach" class="s-cream" style="--prev:#ffeef3">
   <img class="corner br" src="assets/sheet-fragment.png" alt="">
   <svg class="wave top" viewBox="0 0 1440 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H1440V30C1180 0 1000 80 740 40S280 10 0 50Z"/></svg>
   <div class="deco" data-speed=".12" style="right:-20px;top:120px;width:200px"><img src="assets/note-chrome.png" alt="" style="filter:drop-shadow(0 18px 22px rgba(50,9,82,.3));transform:rotate(12deg)"></div>
   <div class="wrap">
-    <div class="eyebrow">Approach</div>
+    <div class="eyebrow">Methodology</div>
     <h2 class="rv">Two parts, <em>one flow</em></h2>
     <p class="lead rv">Part 1 gets music into a form a computer can read. Part 2 learns from it.</p>
 
@@ -284,7 +321,7 @@ footer a{color:#ffc5d6}
   <svg class="wave top" viewBox="0 0 1440 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H1440V40C1100 90 900 -10 640 30S200 80 0 30Z"/></svg>
   <div class="deco" data-speed=".14" style="left:-30px;top:110px;width:190px"><img src="assets/clef-pink.png" alt="" style="filter:drop-shadow(0 18px 24px rgba(187,99,126,.4));transform:rotate(-14deg)"></div>
   <div class="wrap">
-    <div class="eyebrow">Research questions</div>
+    <div class="eyebrow">Evaluation Approach</div>
     <h2 class="rv">What we want to <em>find out</em></h2>
     <p class="lead rv">Our central question: how can an agentic AI system combine music classification and recommendation to support both research and personalized learning?</p>
     <div class="grid g3 rv" style="margin-top:34px">
@@ -306,7 +343,7 @@ footer a{color:#ffc5d6}
   <img class="corner bl" src="assets/sheet-fragment.png" alt="">
   <svg class="wave top" viewBox="0 0 1440 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H1440V24C1240 70 1000 10 760 40S260 76 0 28Z"/></svg>
   <div class="wrap">
-    <div class="eyebrow">Data and labels</div>
+    <div class="eyebrow">Experimental Setup (Datasets &amp; Models)</div>
     <h2 class="rv">What the model <em>learns from</em></h2>
     <p class="lead rv">We start with Bach Chorales and MAESTRO, which are already digital. Later we add MusicNet, TONAS and Vocadito, plus our own transcriptions of folk recordings that were never digitized.</p>
 
@@ -339,35 +376,19 @@ footer a{color:#ffc5d6}
       <span class="chip">music21</span><span class="chip">librosa</span><span class="chip">MuseScore</span><span class="chip">Tony</span><span class="chip">AnthemScore</span><span class="chip">MusicXML</span><span class="chip">Transformers</span><span class="chip">Logistic regression</span>
     </div>
 
-    <h2 class="rv" style="margin-top:90px">What exists, <em>what’s missing</em></h2>
-    <div class="tw rv"><table>
-      <thead><tr><th>Paper</th><th>What it does</th><th>Task</th><th>What’s missing</th></tr></thead>
-      <tbody>
-        <tr><td>Bhattarai &amp; Lee (2023)</td><td>Reviews music transcription</td><td>Audio to notation</td><td>Stops at transcription; folk and non-Western music underrepresented</td></tr>
-        <tr><td>Berlingerio &amp; Bonin (2018)</td><td>Treats MIDI chords like words (Zipf’s law)</td><td>Text-style comparison</td><td>No classification; no input quality checks</td></tr>
-        <tr><td>Ji, Yang &amp; Tsai (2021)</td><td>Classifies instrument from sheet music images</td><td>8-class instrument prediction</td><td>Not mood or period; drops rhythm and duration</td></tr>
-        <tr><td>Patel &amp; Daniele (2003)</td><td>Compares rhythm in English and French music</td><td>Rhythm statistics</td><td>No ML; two countries, one era, rhythm only</td></tr>
-      </tbody>
-    </table></div>
-    <div class="grid g2 rv" style="margin-top:26px">
-      <div class="card">
-        <span class="tag">Part 1</span>
-        <h3>Related work: transcription</h3>
-        <ul class="clean muted">
-          <li>Most transcription research starts from audio (Bhattarai &amp; Lee, 2023).</li>
-          <li>Ji et al. (2021) turn sheet music images into “bootleg scores”, which drop rhythm and note length.</li>
-        </ul>
-        <p style="margin-top:12px"><b>The gap:</b> going from scanned pages to full digital notes, with accuracy we can measure.</p>
-      </div>
-      <div class="card">
-        <span class="tag">Part 2</span>
-        <h3>Related work: classification</h3>
-        <ul class="clean muted">
-          <li>Ji et al. treat music as “words” and add a pre-trained language model, which gives a working classifier.</li>
-          <li>Patel &amp; Daniele show that rhythm in written music reflects culture, so period can be learned from notes.</li>
-        </ul>
-        <p style="margin-top:12px"><b>The gap:</b> nobody labels mood or period this way yet, and that is where our project fits.</p>
-      </div>
+  </div>
+</section>
+
+<!-- FINDINGS AND IMPLICATIONS -->
+<section id="findings" class="s-lilac" style="--prev:var(--cream)">
+  <svg class="wave top" viewBox="0 0 1440 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H1440V24C1150 70 940 0 720 32S250 65 0 20Z"/></svg>
+  <div class="wrap">
+    <div class="eyebrow">Findings and Implications</div>
+    <h2 class="rv">What the results <em>show</em></h2>
+    <div class="grid g3 rv" style="margin-top:34px">
+      <div class="card"><h3>Recommendation ratings</h3><p class="muted">Label + embeddings received the highest average listening rating (3.93/5), followed by Label-only (3.55/5) and Random (3.01/5).</p></div>
+      <div class="card"><h3>Mood annotation agreement</h3><p class="muted">Pairwise Cohen’s kappa was 0.34 and Fleiss’ kappa was 0.33. A strict majority label was available for 24 of 48 pieces; 24 ties were left unlabeled.</p></div>
+      <div class="card"><h3>Mood model comparison</h3><p class="muted">On the 24 pieces with a non-tied human label, the model reached 37.5% accuracy and 0.243 macro F1. Treat this as an exploratory result because tied pieces were excluded.</p></div>
     </div>
   </div>
 </section>
