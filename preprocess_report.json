@@ -1,0 +1,178 @@
+{
+ "patched_files": [
+  "piece1/piece1_pg4.mxl"
+ ],
+ "pieces": {
+  "piece1": {
+   "pages_used": 4,
+   "n_parts": 4,
+   "key_estimate": "D major",
+   "shift_semitones": -2,
+   "quality": {
+    "inner_bars": 252,
+    "irregular_bars": 41,
+    "irregular_pct": 16.3
+   },
+   "tokens": {
+    "melody_abs": 423,
+    "melody_int": 423,
+    "full_abs": 1094,
+    "full_int": 1094
+   }
+  },
+  "piece2": {
+   "pages_used": 1,
+   "n_parts": 3,
+   "key_estimate": "C major",
+   "shift_semitones": 0,
+   "quality": {
+    "inner_bars": 78,
+    "irregular_bars": 30,
+    "irregular_pct": 38.5
+   },
+   "tokens": {
+    "melody_abs": 166,
+    "melody_int": 166,
+    "full_abs": 515,
+    "full_int": 515
+   }
+  },
+  "piece3": {
+   "pages_used": 3,
+   "n_parts": 3,
+   "key_estimate": "G major",
+   "shift_semitones": 5,
+   "quality": {
+    "inner_bars": 145,
+    "irregular_bars": 37,
+    "irregular_pct": 25.5
+   },
+   "tokens": {
+    "melody_abs": 469,
+    "melody_int": 469,
+    "full_abs": 1510,
+    "full_int": 1510
+   }
+  },
+  "piece4": {
+   "pages_used": 1,
+   "n_parts": 1,
+   "key_estimate": "A major",
+   "shift_semitones": 3,
+   "quality": {
+    "inner_bars": 34,
+    "irregular_bars": 6,
+    "irregular_pct": 17.6
+   },
+   "tokens": {
+    "melody_abs": 440,
+    "melody_int": 440,
+    "full_abs": 441,
+    "full_int": 441
+   }
+  },
+  "piece5": {
+   "pages_used": 1,
+   "n_parts": 1,
+   "key_estimate": "D minor",
+   "shift_semitones": -5,
+   "quality": {
+    "inner_bars": 32,
+    "irregular_bars": 23,
+    "irregular_pct": 71.9
+   },
+   "tokens": {
+    "melody_abs": 240,
+    "melody_int": 240,
+    "full_abs": 241,
+    "full_int": 241
+   }
+  },
+  "piece6": {
+   "pages_used": 1,
+   "n_parts": 3,
+   "key_estimate": "B- major",
+   "shift_semitones": 2,
+   "quality": {
+    "inner_bars": 51,
+    "irregular_bars": 4,
+    "irregular_pct": 7.8
+   },
+   "tokens": {
+    "melody_abs": 203,
+    "melody_int": 203,
+    "full_abs": 462,
+    "full_int": 462
+   }
+  },
+  "piece7": {
+   "pages_used": 2,
+   "n_parts": 1,
+   "key_estimate": "A major",
+   "shift_semitones": 3,
+   "quality": {
+    "inner_bars": 63,
+    "irregular_bars": 3,
+    "irregular_pct": 4.8
+   },
+   "tokens": {
+    "melody_abs": 679,
+    "melody_int": 679,
+    "full_abs": 680,
+    "full_int": 680
+   }
+  },
+  "piece8": {
+   "pages_used": 2,
+   "n_parts": 3,
+   "key_estimate": "B- major",
+   "shift_semitones": 2,
+   "quality": {
+    "inner_bars": 93,
+    "irregular_bars": 8,
+    "irregular_pct": 8.6
+   },
+   "tokens": {
+    "melody_abs": 337,
+    "melody_int": 337,
+    "full_abs": 766,
+    "full_int": 766
+   }
+  },
+  "piece9": {
+   "pages_used": 1,
+   "n_parts": 3,
+   "key_estimate": "D major",
+   "shift_semitones": -2,
+   "quality": {
+    "inner_bars": 18,
+    "irregular_bars": 1,
+    "irregular_pct": 5.6
+   },
+   "tokens": {
+    "melody_abs": 106,
+    "melody_int": 106,
+    "full_abs": 339,
+    "full_int": 339
+   }
+  },
+  "piece10": {
+   "pages_used": 2,
+   "n_parts": 3,
+   "key_estimate": "D major",
+   "shift_semitones": -2,
+   "quality": {
+    "inner_bars": 45,
+    "irregular_bars": 2,
+    "irregular_pct": 4.4
+   },
+   "tokens": {
+    "melody_abs": 195,
+    "melody_int": 195,
+    "full_abs": 682,
+    "full_int": 682
+   }
+  }
+ },
+ "vocab_size": 258
+}
