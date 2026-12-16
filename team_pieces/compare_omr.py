@@ -93,7 +93,14 @@ def metrics(t):
 
 
 def main(gt_dir, omr_dir):
-    files = lambda d: {f.stem: f for f in Path(d).iterdir() if f.suffix.lower() in EXT}
+    def files(d):
+        found = {}
+        for f in sorted(Path(d).rglob("*")):        # also looks in subfolders
+            if f.suffix.lower() in EXT:
+                if f.stem in found:
+                    print(f"WARNING: two files named {f.stem}: {found[f.stem]} and {f}")
+                found[f.stem] = f
+        return found
     gt, omr = files(gt_dir), files(omr_dir)
     key = lambda k: k.lower().removesuffix("corrected").replace("_", "").replace("-", "").replace(" ", "")
     gt = {key(k): v for k, v in gt.items()}
