@@ -8,6 +8,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;1,400;1,600&family=Inter:wght@400;500;600&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="demo-assets/embedded.css">
+<script src="https://cdn.jsdelivr.net/combine/npm/tone@14.7.58,npm/@magenta/music@1.23.1/es6/core.js,npm/focus-visible@5,npm/html-midi-player@1.5.0"></script>
 <style>
 :root{
   --cream:#fff6f0; --blush:#ffe3ec; --lilac:#e8defc; --peach:#ffe9d6;
@@ -180,7 +182,7 @@ footer a{color:#ffc5d6}
 <body>
 
 <nav aria-label="Sections">
-  <a href="#top">Home</a><a href="#problem">Problem</a><a href="#approach">Approach</a><a href="#questions">Questions</a><a href="#data">Data</a><a href="#process">Process &amp; Docs</a><a href="#team">Team</a>
+  <a href="#top">Home</a><a href="#problem">Problem</a><a href="#approach">Approach</a><a href="#questions">Questions</a><a href="#data">Data</a><a href="#process">Process &amp; Docs</a><a href="#demo">Demo</a><a href="#team">Team</a>
 </nav>
 
 <!-- HERO -->
@@ -426,6 +428,32 @@ footer a{color:#ffc5d6}
   </div>
 </section>
 
+<!-- INTERACTIVE DEMO -->
+<section id="demo" class="s-lilac" style="--prev:var(--cream)">
+  <svg class="wave top" viewBox="0 0 1440 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H1440V24C1150 70 940 0 720 32S250 65 0 20Z"/></svg>
+  <div class="wrap">
+    <div class="eyebrow">Interactive demo</div>
+    <h2 class="rv">Find music by <em>feeling</em></h2>
+    <p class="lead rv">Describe a mood or musical period to explore recommendations, or browse the full collection and listen to short samples.</p>
+    <div class="demo-panel rv">
+      <h3>What would you like to hear?</h3>
+      <form id="query-form" class="demo-query"><label class="sr-only" for="query">Describe the music you want</label><input id="query" name="query" placeholder="Something calm from the Baroque period…" autocomplete="off"><button class="btn primary" type="submit">Find pieces →</button></form>
+      <div class="demo-chips"><button class="chip" data-query="A calm Baroque piece">Calm Baroque</button><button class="chip" data-query="Something joyful and Romantic">Joyful Romantic</button><button class="chip" data-query="A sad piece from the 20th century">Sad, modern</button><button class="chip" data-query="Something tense and Medieval">Tense Medieval</button></div>
+      <div class="demo-browse-actions"><button class="btn" id="browse-toggle" type="button">Browse all pieces</button><span id="collection-count"></span></div>
+      <p id="recommend-status" class="demo-status" aria-live="polite">Loading the collection…</p>
+      <div id="results" class="demo-results"></div>
+      <div id="catalog-browser" class="catalog-browser" hidden><div class="catalog-tools"><label class="sr-only" for="catalog-filter">Filter the collection</label><input id="catalog-filter" placeholder="Search titles, composers, moods, or periods"><label class="page-size-label" for="catalog-page-size">Show <select id="catalog-page-size"><option value="10" selected>10</option><option value="20">20</option><option value="50">50</option></select> per page</label><span id="catalog-status" class="demo-status"></span></div><div id="catalog-list" class="catalog-list"></div><div id="catalog-pagination" class="catalog-pagination" aria-label="Collection pages"></div></div>
+    </div>
+    <div class="demo-panel demo-upload rv">
+      <h3>Classify a piece</h3>
+      <p class="muted">Upload a MIDI or MusicXML score to see its predicted mood and period. Files are analyzed in memory and are not added to the public collection.</p>
+      <form id="upload-form" class="upload-card"><label class="dropzone" for="piece-file"><span class="upload-icon">↑</span><strong id="file-label">Choose a score file</strong><span>MIDI (.mid, .midi) or MusicXML (.mxl, .xml, .musicxml), up to 15 MB</span><input id="piece-file" type="file" accept=".mid,.midi,.mxl,.xml,.musicxml,.krn,.abc" required></label><div class="upload-options"><label class="checkbox"><input id="folk" type="checkbox"><span></span> This is a folk or traditional piece</label><button class="btn primary" type="submit">Analyze piece →</button></div><p class="api-hint" id="api-hint"></p></form>
+      <p id="upload-status" class="demo-status" aria-live="polite"></p><div id="classification" class="classification"></div>
+    </div>
+    <p class="demo-note rv">Predictions are exploratory and may reflect the composers and sources in the training data. <a href="#approach">Read about the project approach ↗</a></p>
+  </div>
+</section>
+
 <!-- TEAM -->
 <section id="team" class="s-blush" style="--prev:#fff1e4">
   <img class="corner tr" src="assets/sheet-fragment.png" alt="">
@@ -646,5 +674,7 @@ var CODE = [
   }
 })();
 </script>
+<script>window.MUSIC_DEMO_API = '';</script>
+<script src="demo-assets/app.js" defer></script>
 </body>
 </html>
