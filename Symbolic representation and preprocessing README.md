@@ -39,10 +39,4 @@ First argument: folder with `piece*/piece*_pg*.mxl`. Second: output folder.
 Other tokens: `BAR`, `REST`, `PART_k`, `D_<quarter notes>`.
 Reserved in `vocab.json`: `<PAD> <UNK> <BOS> <EOS>`.
 
-## Known limits
-- `piece2_pg2` has no `.mxl` file, so piece 2 only has page 1.
-- OMR errors: some pieces have many bars with the wrong length (piece 5: 72%,
-  piece 2: 38%). See the graph and `preprocess_report.json`.
-- Pieces 2 and 5 have no usable key signature, so the key is only an estimate.
-- Quarter tones (maqam music) are not captured by OMR.
-- Only 10 pieces, so split carefully (for example by bar windows).
+
