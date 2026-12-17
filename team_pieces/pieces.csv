@@ -1,5 +1,5 @@
 piece,title,composer_or_origin,is_folk,time_signature,use_pages,status,notes
-piece1,Il Hilwa Di,Sayed Darwish (Egypt),yes,,1;2;3,ok,"page 4 is only a closing rest bar (OMR file has divisions=0), skipped; band arrangement (violin, guitar, bass, drums)"
+piece1,Il Hilwa Di,Sayed Darwish (Egypt),yes,,1;2;3,ok,"page 4 is only a closing rest bar (OMR file has divisions=0), skipped; band arrangement (violin, guitar, bass)"
 piece2,Tell Me Josey Whar You Bin?,American song (19th c.),yes,,1,partial,page 2 has an .omr project but no exported .mxl: re-export from Audiveris
 piece3,Down by the Riverside,English folk song (collected and arranged),yes,,1;2;3,needs fixing,many measures do not add up (5/4 and 6/4 changes misread); fix in MuseScore
 piece4,Lokakuun Polkka (October's Polka),Otto Hotakainen (Finland),yes,2/4,1,ok,time signature missing in OMR output; set from the image
