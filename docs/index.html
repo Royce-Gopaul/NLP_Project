@@ -452,6 +452,8 @@ footer a{color:#ffc5d6}
 <!-- INTERACTIVE DEMO -->
 <section id="demo" class="s-lilac" style="--prev:var(--cream)">
   <svg class="wave top" viewBox="0 0 1440 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H1440V24C1150 70 940 0 720 32S250 65 0 20Z"/></svg>
+  <img class="corner tr" src="assets/sheet-fragment.png" alt="">
+  <img class="corner bl" src="assets/sheet-fragment.png" alt="">
   <div class="wrap">
     <div class="eyebrow">Interactive demo</div>
     <h2 class="rv">Find music by <em>feeling</em></h2>
@@ -557,8 +559,20 @@ var DOCS = [
 
 /* CODE = notebooks, scripts and folders. link can be a GitHub URL or a path like "code/". */
 var CODE = [
-  // Example (delete this line and the // to use it):
-  // { title:"Preprocessing notebook", desc:"music21 parsing and tokenizing.", link:"https://github.com/Royce-Gopaul/NLP_Project/tree/main/notebooks", by:"Shahd" }
+  { title:"part2_model", desc:"Data building, tokenization, classifiers and analysis.", link:"https://github.com/Royce-Gopaul/NLP_Project/tree/main/part2_model" },
+  { title:"recommender", desc:"Recommender, evaluation and human-study tools.", link:"https://github.com/Royce-Gopaul/NLP_Project/tree/main/recommender" },
+  { title:"team_pieces", desc:"Folk pieces and Beethoven test piece: original, corrected and merged scores, plus OMR results.", link:"https://github.com/Royce-Gopaul/NLP_Project/tree/main/team_pieces" },
+  { title:"scripts", desc:"Builds the website catalog.", link:"https://github.com/Royce-Gopaul/NLP_Project/tree/main/scripts" },
+  { title:"docs", desc:"This website and its demo catalog.", link:"https://github.com/Royce-Gopaul/NLP_Project/tree/main/docs" },
+  { title:"music_preprocess.py", desc:"Turns OMR MusicXML into token sequences.", link:"https://github.com/Royce-Gopaul/NLP_Project/blob/main/music_preprocess.py" },
+  { title:"Preprocessing README", desc:"How the preprocessing works.", link:"https://github.com/Royce-Gopaul/NLP_Project/blob/main/Symbolic%20representation%20and%20preprocessing%20README.md" },
+  { title:"tokens.jsonl", desc:"Tokenized pieces.", link:"https://github.com/Royce-Gopaul/NLP_Project/blob/main/tokens.jsonl" },
+  { title:"vocab.json", desc:"Token vocabulary.", link:"https://github.com/Royce-Gopaul/NLP_Project/blob/main/vocab.json" },
+  { title:"preprocess_report.json", desc:"Per-piece preprocessing report.", link:"https://github.com/Royce-Gopaul/NLP_Project/blob/main/preprocess_report.json" },
+  { title:"demo_api.py", desc:"API for the demo’s upload classifier.", link:"https://github.com/Royce-Gopaul/NLP_Project/blob/main/demo_api.py" },
+  { title:"requirements-demo.txt", desc:"Packages for the demo API.", link:"https://github.com/Royce-Gopaul/NLP_Project/blob/main/requirements-demo.txt" },
+  { title:"README.md", desc:"Project overview, setup and results.", link:"https://github.com/Royce-Gopaul/NLP_Project/blob/main/README.md" },
+  { title:"Full repository", desc:"Everything in one place.", link:"https://github.com/Royce-Gopaul/NLP_Project" },
 ];
 </script>
 <script>
@@ -697,5 +711,163 @@ var CODE = [
 </script>
 <script>window.MUSIC_DEMO_API = '';</script>
 <script src="demo-assets/app.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script>
+(()=>{
+const input=document.getElementById('piece-file');if(!input)return;
+const box=document.createElement('div');box.hidden=true;box.style.cssText='margin:24px auto;max-width:900px;text-align:left;color:#340a55';
+box.innerHTML='<p id="nv-info" aria-live="polite"></p><button type="button" class="btn primary" id="nv-play">Play selected</button> <button type="button" class="btn" id="nv-clear">Clear</button><div id="nv-score" style="overflow:auto;max-height:520px;background:#fffaf5;border-radius:16px;margin-top:12px"></div>';
+(input.closest('form')||input.closest('label')||input.parentElement).after(box);
+const q=s=>box.querySelector(s),NAMES=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'],STEP={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+let notes=[],sel=new Set(),synth;
+const midiName=p=>NAMES[p%12]+(Math.floor(p/12)-1);
+function midi(b){
+ const u=(i,n)=>{let v=0;while(n--)v=v*256+b[i++];return v};
+ if(u(0,4)!==0x4d546864)throw 0;
+ const div=u(12,2),out=[],tempos=[[0,500000]];
+ let i=8+u(4,4);
+ while(i+8<=b.length){
+  const end=i+8+u(i+4,4),isTrack=u(i,4)===0x4d54726b;let j=i+8,tick=0,st=0,open={};i=end;
+  if(!isTrack)continue;
+  const vl=()=>{let v=0,c;do{c=b[j++];v=v*128+(c&127)}while(c&128);return v};
+  while(j<end){
+   tick+=vl();if(b[j]&128)st=b[j++];
+   if(st===255){const type=b[j++],len=vl();if(type===81)tempos.push([tick,u(j,3)]);j+=len}
+   else if(st===240||st===247){const len=vl();j+=len}
+   else{const h=st>>4,ch=st&15,x=b[j++],y=(h===12||h===13)?0:b[j++],k=ch+':'+x;
+    if(ch===9)continue;
+    if(h===9&&y)(open[k]=open[k]||[]).push(tick);
+    else if((h===8||h===9)&&open[k]?.length){const on=open[k].shift();out.push({p:x,name:midiName(x),on,off:tick,q:(tick-on)/div,bar:Math.floor(on/div/4)+1})}}
+  }
+ }
+ tempos.sort((a,c)=>a[0]-c[0]);
+ const sec=t=>{let s=0,last=0,q=500000;for(const[at,v]of tempos){if(at>=t)break;s+=(at-last)*q/div/1e6;last=at;q=v}return s+(t-last)*q/div/1e6};
+ return out.map(n=>({p:n.p,name:n.name,t:sec(n.on),q:n.q,bar:n.bar}));
+}
+async function parse(file){
+ if(/\.midi?$/i.test(file.name))return midi(new Uint8Array(await file.arrayBuffer()));
+ let text;
+ if(/\.mxl$/i.test(file.name)){const z=await JSZip.loadAsync(file);const f=Object.keys(z.files).find(n=>/\.(xml|musicxml)$/i.test(n)&&!n.startsWith('META-INF'));text=await z.files[f].async('string')}
+ else text=await file.text();
+ const x=new DOMParser().parseFromString(text,'application/xml'),out=[];
+ const v=(e,s)=>e.querySelector(s)?.textContent;
+ for(const part of x.querySelectorAll('part')){
+  let div=1,pos=0,last=0;
+  for(const m of part.querySelectorAll(':scope>measure')){
+   let max=pos;
+   for(const e of m.children){
+    if(e.querySelector('divisions'))div=+v(e,'divisions');
+    const dur=(+v(e,':scope>duration')||0)/div;
+    if(e.tagName==='backup')pos-=dur;
+    else if(e.tagName==='forward')pos+=dur;
+    else if(e.tagName==='note'){
+     const start=e.querySelector('chord')?last:pos,step=v(e,'pitch>step');
+     if(step){const alt=+v(e,'pitch>alter')||0,oct=+v(e,'pitch>octave');
+      out.push({p:12*(oct+1)+STEP[step]+alt,name:step+(alt>0?'#'.repeat(alt):'b'.repeat(-alt))+oct,t:start*.5,q:dur||.25,bar:m.getAttribute('number')})}
+     if(!e.querySelector('chord')){last=pos;pos+=dur}
+    }
+    max=Math.max(max,pos);
+   }
+   pos=max;
+  }
+ }
+ return out;
+}
+function draw(){
+ const W=860,H=190,PER=20,times=[...new Set(notes.map(n=>n.t.toFixed(3)))],col=new Map(times.map((t,i)=>[t,i]));
+ const rows=Math.ceil(times.length/PER),y=d=>110-(d-28)*5,X=c=>80+(c%PER)*38,INK='#340a55';
+ const line=(x1,y1,x2,y2,w=1.3,c=INK)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}"/>`;
+ let s='';
+ for(let r=0;r<rows;r++){const o=r*H;
+  for(const d of [30,32,34,36,38,18,20,22,24,26])s+=line(10,o+y(d),W-10,o+y(d),1,'#8d7a99');
+  s+=line(10,o+y(38),10,o+y(18))+line(W-10,o+y(38),W-10,o+y(18));
+  s+=`<text x="14" y="${o+y(30)+4}" font-size="46" fill="${INK}">𝄞</text><text x="16" y="${o+y(22)+14}" font-size="38" fill="${INK}">𝄢</text>`;
+ }
+ const chords=new Map();let heads='',stems='',beams='';
+ const part=(ids,label,body)=>`<g data-ids="${ids}" tabindex="0" role="button" aria-pressed="false" aria-label="${label}" style="cursor:pointer;color:${INK}">${body}</g>`;
+ const seg=(a,b,c,d,w)=>line(a,b,c,d,w,'currentColor')+line(a,b,c,d,13,'transparent');
+ notes.forEach((n,i)=>{
+  const c=col.get(n.t.toFixed(3)),o=Math.floor(c/PER)*H,x=X(c);
+  const d=parseInt(n.name.match(/-?\d+$/)[0])*7+'CDEFGAB'.indexOf(n.name[0]),cy=o+y(d),acc=n.name.slice(1).replace(/-?\d+$/,''),up=d>=28,k=c+':'+up;
+  if(!chords.has(k))chords.set(k,{c,x,o,treble:up,ds:[],ids:[],q:n.q,bar:n.bar});
+  const ch=chords.get(k);ch.ds.push(d);ch.ids.push(i);ch.q=Math.min(ch.q,n.q);
+  for(let l=40;l<=d;l+=2)s+=line(x-10,o+y(l),x+10,o+y(l));
+  if(up)for(let l=28;l>=d;l-=2)s+=line(x-10,o+y(l),x+10,o+y(l));
+  else{for(let l=16;l>=d;l-=2)s+=line(x-10,o+y(l),x+10,o+y(l));if(d===28)s+=line(x-10,cy,x+10,cy)}
+  const open=n.q>=2,dot=[.375,.75,1.5,3,6].some(v=>Math.abs(n.q-v)<.02);
+  heads+=`<g data-i="${i}" tabindex="0" role="button" aria-pressed="false" aria-label="${n.name}" style="cursor:pointer;color:${INK}"><title>${n.name}${n.bar?', bar '+n.bar:''}</title><circle cx="${x}" cy="${cy}" r="9" fill="transparent"/><ellipse cx="${x}" cy="${cy}" rx="${open?5.6:6}" ry="${open?3.8:4.4}" transform="rotate(-20 ${x} ${cy})" fill="${open?'none':'currentColor'}" stroke="currentColor" stroke-width="${open?2.2:1}"/>${dot?`<circle cx="${x+11}" cy="${cy-3}" r="1.8" fill="currentColor"/>`:''}${acc?`<text x="${x-16}" y="${cy+5}" font-size="15" fill="currentColor">${acc.replace(/#/g,'♯').replace(/b/g,'♭')}</text>`:''}</g>`;
+ });
+ const all=[...chords.values()].sort((a,b)=>a.c-b.c);
+ all.forEach((h,j)=>{const prev=all[j-1];if(prev&&h.bar!==prev.bar&&h.c%PER){const x=h.x-22;s+=line(x,h.o+y(38),x,h.o+y(18))}});
+ for(const treble of [true,false]){
+  const list=all.filter(h=>h.treble===treble),groups=[];let at=0,last;
+  /* beam neighbouring short notes that share a bar and row */
+  for(const h of list){
+   const g=groups[groups.length-1];
+   if(g&&h.q<1&&last.q<1&&h.c===last.c+1&&h.bar===last.bar&&h.o===last.o&&g.length<(h.q<.5?4:2))g.push(h);else groups.push([h]);
+   last=h;
+  }
+  for(const g of groups){
+   if(g[0].q>=4)continue;
+   const ds=g.flatMap(h=>h.ds),up=ds.reduce((a,b)=>a+b,0)/ds.length<(treble?34:22),dir=up?-1:1,sx=h=>h.x+(up?5.5:-5.5);
+   const end=g[0].o+(up?y(Math.max(...ds))-32:y(Math.min(...ds))+32);
+   const st=g.map(h=>seg(sx(h),h.o+y(up?Math.min(...h.ds):Math.max(...h.ds)),sx(h),end));
+   const count=q=>q<.2?3:q<.4?2:q<1?1:0;
+   if(g.length>1){
+    let b=seg(sx(g[0]),end,sx(g[g.length-1]),end,4.5);
+    g.slice(1).forEach((h,i)=>{for(let f=1;f<Math.min(count(h.q),count(g[i].q));f++)b+=seg(sx(g[i]),end-dir*f*7,sx(h),end-dir*f*7,4.5)});
+    beams+=part(g.flatMap(h=>h.ids),'Beamed group',b);
+   }else for(let f=0;f<count(g[0].q);f++){const x=sx(g[0]),fy=end-dir*f*7;st[0]+=`<path d="M${x} ${fy}q1 ${-dir*8} 8 ${-dir*13}q5 ${-dir*5} 2 ${-dir*12}" fill="none" stroke="currentColor" stroke-width="2"/>`}
+   g.forEach((h,i)=>stems+=part(h.ids,'Whole note or chord: '+h.ids.map(k=>notes[k].name).join(', '),st[i]));
+  }
+ }
+ q('#nv-score').innerHTML=`<svg viewBox="0 0 ${W} ${rows*H}" width="100%" style="min-width:640px">${s}${stems}${beams}${heads}</svg>`;
+ paint();
+}
+function info(){q('#nv-info').textContent=sel.size?'Selected: '+[...sel].sort((a,b)=>notes[a].t-notes[b].t).map(i=>notes[i].name).join(', '):'Click a notehead for one note, a stem for the whole chord, or a beam for the group.'}
+const idsOf=g=>(g.dataset.i??g.dataset.ids).split(',').map(Number);
+function paint(){box.querySelectorAll('[data-i],[data-ids]').forEach(g=>{const on=idsOf(g).every(i=>sel.has(i));g.style.color=on?'#d6336c':'#340a55';g.setAttribute('aria-pressed',on)})}
+function toggle(g){const ids=idsOf(g),all=ids.every(i=>sel.has(i));ids.forEach(i=>all?sel.delete(i):sel.add(i));paint();info()}
+q('#nv-score').onclick=e=>{const g=e.target.closest('[data-i],[data-ids]');if(g)toggle(g)};
+q('#nv-score').onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-i],[data-ids]')){e.preventDefault();toggle(e.target)}};
+q('#nv-clear').onclick=()=>{sel.clear();draw();info()};
+let ac;
+q('#nv-play').onclick=()=>{
+ if(!sel.size)return;ac=ac||new AudioContext();ac.resume();
+ const l=[...sel].map(i=>notes[i]).sort((a,b)=>a.t-b.t),ts=[...new Set(l.map(n=>n.t))];
+ l.forEach(n=>{const t=ac.currentTime+.05+ts.indexOf(n.t)*.5,o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=440*2**((n.p-69)/12);
+  g.gain.setValueAtTime(.2,t);g.gain.exponentialRampToValueAtTime(.001,t+.45);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.5)});
+};
+async function load(file){
+ if(!file)return;box.hidden=false;sel.clear();
+ try{const all=(await parse(file)).sort((a,b)=>a.t-b.t);if(!all.length)throw 0;notes=all.slice(0,600);draw();info();
+  if(all.length>600)q('#nv-info').textContent+=' Showing the first 600 notes.'}
+ catch{notes=[];q('#nv-score').innerHTML='';q('#nv-info').textContent='Could not read notes from this file.'}
+}
+input.addEventListener('change',()=>load(input.files[0]));
+(input.closest('label')||input.parentElement).addEventListener('drop',e=>{e.preventDefault();load(e.dataTransfer.files[0])});
+})();
+</script>
+<style id="demo-restyle">
+#demo .demo-panel{background:none;border:0;box-shadow:none;padding:0;border-radius:0;backdrop-filter:none;margin-top:40px}
+#demo .demo-panel>h3{font:italic 400 1.7rem var(--serif);color:var(--rose);margin-bottom:14px}
+#demo .demo-query{max-width:none;background:rgba(255,255,255,.82);border:1px solid rgba(50,9,82,.08);border-radius:999px;padding:8px 8px 8px 26px;box-shadow:0 14px 40px rgba(50,9,82,.1)}
+#demo .demo-query:focus-within{border-color:var(--rose)}
+#demo .demo-chips .chip{border:0;font-family:inherit}
+#demo .demo-results{gap:20px}
+#demo .piece-card,#demo .catalog-browser,#demo .upload-card{background:rgba(255,255,255,.72);border:1px solid rgba(50,9,82,.08);box-shadow:0 14px 40px rgba(50,9,82,.08);border-radius:30px 64px 30px 64px}
+#demo .piece-card{padding:26px 26px 22px;transition:transform .3s,box-shadow .3s}
+#demo .piece-card:nth-child(even){border-radius:64px 30px 64px 30px}
+#demo .piece-card:hover{transform:translateY(-5px);box-shadow:0 20px 48px rgba(50,9,82,.14)}
+#demo .piece-number{font:700 .68rem var(--head);letter-spacing:.1em}
+#demo .catalog-browser,#demo .upload-card{padding:26px}
+#demo .dropzone{border-radius:24px 50px 24px 50px;background:var(--blush)}
+#demo{padding-bottom:300px}
+#demo .demo-note{position:relative;z-index:2}
+#demo .upload-card{max-width:none}
+@media(max-width:800px){#demo .demo-results{grid-template-columns:1fr}#demo .demo-query{border-radius:30px;flex-wrap:wrap}}
+</style>
+<style>#demo .piece-card{min-width:0;overflow:hidden}#demo .piece-title{overflow-wrap:anywhere;font-size:1rem}</style>
+<script>(()=>{const d=document.getElementById('demo'),f=()=>d.querySelectorAll('.piece-title').forEach(t=>{if(t.textContent.includes('_'))t.textContent=t.textContent.replace(/_/g,' ')});new MutationObserver(f).observe(d,{childList:true,subtree:true});f()})();</script>
 </body>
 </html>
