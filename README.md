@@ -118,16 +118,18 @@ python scripts/build_pages_catalog.py
 
 Upload classification needs a separate Python service because GitHub Pages only serves static files. Deploy `demo_api.py` on a Python host with `requirements-demo.txt`, with the generated `recommender/models.joblib` and its matching `recommender/catalog.csv` and `recommender/embeddings.npy` available in the checkout. Start it with `uvicorn demo_api:app --host 0.0.0.0 --port 8000`, then set `window.MUSIC_DEMO_API` in the inline script in `docs/index.html` to that service's HTTPS URL. Set `MUSIC_DEMO_ORIGINS` on the API to the GitHub Pages origin (for example, `https://<user>.github.io`) to restrict browser requests. Uploads are classified without adding them to the catalog; the Folk checkbox is returned as a user-selected tag, not a model prediction.
 
-## Results so far
+## Results
 
-| | Majority | Bag of tokens |
-|---|---|---|
-| Period, test split (264 pieces) | 0.36 acc | 0.89 acc / 0.85 macro F1 |
-| Period, composers held out (5-fold) | | 0.47 acc / 0.37 macro F1 |
-| Mood, EMOPIA test (208 clips) | 0.24 acc | 0.42 acc / 0.42 macro F1 |
+| Test split | Majority | Bag of tokens | BERT (pretrained, 3 seeds) |
+|---|---|---|---|
+| Period (265 pieces), macro F1 | 0.09 | 0.84 | 0.88 ± 0.01 |
+| Mood, EMOPIA (208 clips), macro F1 | 0.10 | 0.42 | 0.52 ± 0.02 |
 
+Period with whole composers held out (bag of tokens, 5-fold): macro F1 0.85 → 0.44 (periods with ≥ 2 composers).
+Mood agreement on 48 classical pieces: Cohen's κ 0.34, Fleiss' κ 0.33.
 Recommender label match (top 5): Label-only 0.94, Label + embeddings 0.94, Random 0.04.
-Human ratings and mood agreement are pending. The report draft (ACL format) is kept outside the repo, in Overleaf.
+Blind listener ratings (1–5): Label + embeddings 3.93, Label-only 3.55, Random 3.01.
+Full results and analysis are in the final report.
 
 ## Branches
 
