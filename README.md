@@ -82,14 +82,12 @@ cd ../part2_model && python agreement.py data/mood_annotations.csv
 cd ../recommender && python make_annotation_page.py --compare ../part2_model/data/mood_annotations_agreed.csv
 ```
 
-Team pieces: `python team_pieces/merge_pages.py` (from the repo root).
-
 Add a new piece to the catalog (e.g. an upload from the website); Folk is a flag the
 uploader sets, never a model prediction, and a query containing "folk" filters on it:
 
 ```bash
 cd recommender
-python add_piece.py ../team_pieces/merged/piece10.mid --title "Feng Yang Hua Gu" --composer "Chinese traditional" --folk
+python add_piece.py ../team_pieces/piece10pg1.mid --title "Feng Yang Hua Gu" --composer "Chinese traditional" --folk
 python add_piece.py song.mxl --dry-run            # classify only
 python add_piece.py --remove user_feng_yang_hua_gu   # undo
 ```
