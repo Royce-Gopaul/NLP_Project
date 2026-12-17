@@ -36,8 +36,6 @@ NLP_Project/
     ├── corrected/             hand-corrected scores, used to compare accuracy of Audiveris output
     ├── compare_omr.py         compare the hand-corrected score and raw Audiveris output with music21
     ├── omr_results.csv        prints precision, recall, accuracy and error rate and saves to csv
-    ├── merged/                one MusicXML + MIDI per piece (built by merge_pages.py)
-    ├── merge_pages.py         join pages, fix missing time signatures, report bad measures
     └── FIXES.md               measures still to correct by hand, files to re-export from Audiveris
 ```
 
