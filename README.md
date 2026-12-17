@@ -36,6 +36,8 @@ NLP_Project/
     ├── corrected/             hand-corrected scores, used to compare accuracy of Audiveris output
     ├── compare_omr.py         compare the hand-corrected score and raw Audiveris output with music21
     ├── omr_results.csv        prints precision, recall, accuracy and error rate and saves to csv
+    ├── merged/                one MusicXML + MIDI per piece (built by merge_pages.py)
+    ├── merge_pages.py         join pages, fix missing time signatures, report bad measures
     └── FIXES.md               measures still to correct by hand, files to re-export from Audiveris
 ```
 
@@ -82,12 +84,14 @@ cd ../part2_model && python agreement.py data/mood_annotations.csv
 cd ../recommender && python make_annotation_page.py --compare ../part2_model/data/mood_annotations_agreed.csv
 ```
 
+Team pieces: `python team_pieces/merge_pages.py` (from the repo root).
+
 Add a new piece to the catalog (e.g. an upload from the website); Folk is a flag the
 uploader sets, never a model prediction, and a query containing "folk" filters on it:
 
 ```bash
 cd recommender
-python add_piece.py ../team_pieces/piece10pg1.mid --title "Feng Yang Hua Gu" --composer "Chinese traditional" --folk
+python add_piece.py ../team_pieces/merged/piece10.mid --title "Feng Yang Hua Gu" --composer "Chinese traditional" --folk
 python add_piece.py song.mxl --dry-run            # classify only
 python add_piece.py --remove user_feng_yang_hua_gu   # undo
 ```
