@@ -28,7 +28,7 @@ NLP_Project/
 │   ├── recommender.py         3 systems: Random, Label-only, Label + embeddings; keyword query parser
 │   ├── evaluate.py            10 test queries, label-match score, blind rating sheet, scoring of ratings
 │   ├── add_piece.py           add an uploaded MusicXML/MIDI piece: classify, embed, Folk flag, append to catalog
-│   ├── make_rating_page.py    listening page for the blind recommender ratings (RQ4)
+│   ├── make_rating_page.py    listening page for the blind recommender ratings (RQ3)
 │   └── make_annotation_page.py listening page for human mood labels, merge + compare with the model
 └── team_pieces/               Part 1 output used in Part 2 (10 folk pieces + Beethoven test piece)
     ├── pieces.csv             title, origin, folk flag, pages, status of each piece
@@ -59,6 +59,11 @@ python build_manifest.py --music21 --maestro PATH/maestro-v3.0.0 --emopia PATH/E
 python tokenize_data.py
 python baseline.py --task period        # and --task mood
 python export_catalog.py                # writes ../recommender/catalog.csv, embeddings.npy, models.joblib
+# BERT (GPU recommended, e.g. Colab A100)
+python pretrain.py --steps 20000
+python finetune.py --task period --epochs 20 --seed 0   # seeds 0-2; --no-pretrain for the ablation
+python finetune.py --task mood --epochs 20 --seed 0
+python analyze.py --task period                         # shuffle test + token ablation
 python composer_holdout.py              # optional analyses
 python folk_test.py
 
@@ -74,7 +79,7 @@ After the human studies:
 ```bash
 cd recommender
 python evaluate.py --score ratings_*.csv     # one file per rater, named after them
-python make_annotation_page.py --merge mood_catherine.csv mood_shahd.csv mood_rachel.csv
+python make_annotation_page.py --merge mood_catherine.csv mood_shahd.csv mood_rachel.csv mood_royce.csv
 cd ../part2_model && python agreement.py data/mood_annotations.csv
 cd ../recommender && python make_annotation_page.py --compare ../part2_model/data/mood_annotations_agreed.csv
 ```
@@ -110,7 +115,7 @@ The script writes `omr_results.csv` to the folder you run it from; the saved cop
 
 ## GitHub Pages demo
 
-The existing project website and interactive demo are together in `docs/index.html` (the demo is the `#demo` section). The old `docs/demo.html` URL redirects to it. GitHub Pages already publishes `main/docs`, so merge these changes into `main` to update the live site. The demo uses the public, read-only snapshot in `docs/catalog.json`, including 15-second MIDI samples that play directly on the page; rebuild it after exporting a new catalog with:
+The existing project website and interactive demo are together in `docs/index.html` (the demo is the `#demo` section). The old `docs/demo.html` URL redirects to it. GitHub Pages publishes main/docs at https://royce-gopaul.github.io/NLP_Project/. The demo uses the public, read-only snapshot in `docs/catalog.json`, including 15-second MIDI samples that play directly on the page; rebuild it after exporting a new catalog with:
 
 ```bash
 python scripts/build_pages_catalog.py
@@ -125,14 +130,15 @@ Upload classification needs a separate Python service because GitHub Pages only 
 | Period (265 pieces), macro F1 | 0.09 | 0.84 | 0.88 ± 0.01 |
 | Mood, EMOPIA (208 clips), macro F1 | 0.10 | 0.42 | 0.52 ± 0.02 |
 
-Period with whole composers held out (bag of tokens, 5-fold): macro F1 0.85 → 0.44 (periods with ≥ 2 composers).
-Mood agreement on 48 classical pieces: Cohen's κ 0.34, Fleiss' κ 0.33.
-Recommender label match (top 5): Label-only 0.94, Label + embeddings 0.94, Random 0.04.
-Blind listener ratings (1–5): Label + embeddings 3.93, Label-only 3.55, Random 3.01.
+- Period with whole composers held out (bag of tokens, 5-fold): macro F1 0.85 → 0.44 (periods with ≥ 2 composers).
+- Mood agreement on 48 classical pieces: Cohen's κ 0.34, Fleiss' κ 0.33.
+- Recommender label match (top 5): Label-only 0.94, Label + embeddings 0.94, Random 0.04.
+- Blind listener ratings (1–5): Label + embeddings 3.93, Label-only 3.55, Random 3.01.
+
 Full results and analysis are in the final report.
 
 ## Branches
 
 - `main`: the integrated project.
-- `part2-model`: Royce's original model code.
+- `part2-model`: Royce's original model code (merged into main).
 - `part2-recommender`: Part 2 data, recommender, studies and team pieces (merged into main).
