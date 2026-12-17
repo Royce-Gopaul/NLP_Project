@@ -4,7 +4,7 @@ CSCI-SHU 376 Natural Language Processing, Team 1: Royce Gopaul, Shahd Kamal, Rac
 
 We treat symbolic music as a language:
 
-1. **Part 1 (OMR):** sheet music images → MusicXML with Audiveris / oemer.
+1. **Part 1 (OMR):** sheet music images → MusicXML with Audiveris.
 2. **Part 2 (classification):** MIDI → REMI tokens → predict **period** (Medieval, Renaissance, Baroque, Classical, Romantic, 20th century) and **mood** (Joyful, Tense, Sad, Calm).
 3. **Recommender:** natural-language queries ("a calm baroque piece") → pieces, using the predicted labels and embeddings, evaluated with blind human ratings.
 
