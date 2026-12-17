@@ -106,7 +106,7 @@ Files are matched by name, ignoring case, underscores, hyphens, spaces and a tra
 
 The script writes `omr_results.csv` to the folder you run it from; the saved copy is `team_pieces/omr_results.csv`. It has note counts, error types, precision, recall, accuracy and error rate for each page, plus a pooled `ALL` row.
 
-`piece1_pg4` (a cadenza page with no notes in our files) produces unreadable MusicXML and is skipped.
+`piece1_pg4` (a cadenza page with no notes to compare) is excluded from the evaluation.
 
 ## GitHub Pages demo
 
