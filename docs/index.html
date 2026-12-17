@@ -267,7 +267,7 @@ footer a{color:#ffc5d6}
           <li>Ji et al. treat music as “words” and add a pre-trained language model, which gives a working classifier.</li>
           <li>Patel &amp; Daniele show that rhythm in written music reflects culture, so period can be learned from notes.</li>
         </ul>
-        <p style="margin-top:12px"><b>The gap:</b> nobody labels mood or period this way yet, and that is where our project fits.</p>
+        <p style="margin-top:12px"><b>Our focus:</b> connecting scanned score pages to classification and music recommendation in one workflow.</p>
       </div>
     </div>
   </div>
@@ -287,12 +287,12 @@ footer a{color:#ffc5d6}
       <span class="tag">Part 1</span>
       <h3>From scanned page to symbols</h3>
       <div class="pipe">
-        <div class="step"><b>Scan / audio</b>Sheet music or folk recording</div><svg class="arrow" viewBox="0 0 34 14"><path d="M1 7C8 0 14 14 22 7S28 5 32 7M27 2l6 5-6 5" fill="none" stroke="#bb637e" stroke-width="1.8" stroke-linecap="round"/></svg>
-        <div class="step"><b>OMR / transcription</b>Tony, AnthemScore, MuseScore</div><svg class="arrow" viewBox="0 0 34 14"><path d="M1 7C8 0 14 14 22 7S28 5 32 7M27 2l6 5-6 5" fill="none" stroke="#bb637e" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <div class="step"><b>Scanned page</b>Sheet music image</div><svg class="arrow" viewBox="0 0 34 14"><path d="M1 7C8 0 14 14 22 7S28 5 32 7M27 2l6 5-6 5" fill="none" stroke="#bb637e" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <div class="step"><b>OMR</b>Audiveris</div><svg class="arrow" viewBox="0 0 34 14"><path d="M1 7C8 0 14 14 22 7S28 5 32 7M27 2l6 5-6 5" fill="none" stroke="#bb637e" stroke-width="1.8" stroke-linecap="round"/></svg>
         <div class="step"><b>MusicXML</b>Pitch, length, chords</div><svg class="arrow" viewBox="0 0 34 14"><path d="M1 7C8 0 14 14 22 7S28 5 32 7M27 2l6 5-6 5" fill="none" stroke="#bb637e" stroke-width="1.8" stroke-linecap="round"/></svg>
         <div class="step"><b>Check</b>Compare with hand-corrected copy</div>
       </div>
-      <p class="muted" style="max-width:720px">We correct about 10 pieces by hand against the printed page. A note counts as correct only if its pitch, length, and position all match. We report accuracy, precision (are the notes right?) and recall (did it find all the notes?).</p>
+      <p class="muted" style="max-width:720px">We evaluated 18 scored pages against hand-corrected notation. A note counts as correct only when pitch, duration, and position match.</p>
     </div>
 
     <div class="part rv">
@@ -323,10 +323,10 @@ footer a{color:#ffc5d6}
   <div class="wrap">
     <div class="eyebrow">Evaluation Approach</div>
     <h2 class="rv">What we want to <em>find out</em></h2>
-    <p class="lead rv">Our central question: how can an agentic AI system combine music classification and recommendation to support both research and personalized learning?</p>
+    <p class="lead rv">Our central question: how well can digitized sheet music support period and mood classification, and help listeners find relevant pieces?</p>
     <div class="grid g3 rv" style="margin-top:34px">
-      <div class="card"><div class="num">Q1</div><h3>How often does OMR make mistakes?</h3><p class="muted">Run OMR on about 10 hand-corrected pieces and compare note by note. We report the error rate per piece and the most common mistakes: wrong pitch, missing note, wrong rhythm.</p></div>
-      <div class="card"><div class="num">Q2</div><h3>Does our model beat the baseline?</h3><p class="muted">Same test set, scored with macro F1. Ji et al. saw gains from pretraining (34.5% to 42.9%), so we expect the model to win, especially on period. If counting works just as well, that is a finding too.</p></div>
+      <div class="card"><div class="num">Q1</div><h3>How often does OMR make mistakes?</h3><p class="muted">We compared Audiveris output on 18 scored pages with hand-corrected notation. Pooled precision was 84.1% and recall was 80.8%.</p></div>
+      <div class="card"><div class="num">Q2</div><h3>Does our model beat the baseline?</h3><p class="muted">We compared pretrained BERT with a token-count baseline on held-out data, using macro F1 for period and mood classification.</p></div>
       <div class="card"><div class="num">Q3</div><h3>Do recommendations match what people think?</h3><p class="muted">10 test queries, 3 systems (random, label-only, label + embeddings). We check label match in the top 5 and ask people for blind 1–5 ratings.</p></div>
     </div>
     <h3 class="rv" style="margin-top:50px">How we score things</h3>
@@ -345,7 +345,7 @@ footer a{color:#ffc5d6}
   <div class="wrap">
     <div class="eyebrow">Experimental Setup (Datasets &amp; Models)</div>
     <h2 class="rv">What the model <em>learns from</em></h2>
-    <p class="lead rv">We start with Bach Chorales and MAESTRO, which are already digital. Later we add MusicNet, TONAS and Vocadito, plus our own transcriptions of folk recordings that were never digitized.</p>
+    <p class="lead rv">The classification datasets are music21 and MAESTRO for period labels, and EMOPIA for mood labels. Team OMR scores are held out for out-of-domain exploration.</p>
 
     <h3 class="rv" style="margin-top:36px">Mood labels</h3>
     <p class="muted">Based on Russell’s circumplex model of affect (valence and arousal).</p>
@@ -363,17 +363,18 @@ footer a{color:#ffc5d6}
     <div class="tw rv"><table>
       <thead><tr><th>Label</th><th>Approx. dates</th><th>Sources</th></tr></thead>
       <tbody>
-        <tr><td>Baroque</td><td>1600–1750</td><td>Bach Chorales</td></tr>
-        <tr><td>Classical</td><td>1750–1820</td><td>MAESTRO</td></tr>
-        <tr><td>Romantic</td><td>1820–1900</td><td>MAESTRO</td></tr>
-        <tr><td>20th Century / Modern</td><td>1900–present</td><td>MAESTRO, MusicNet</td></tr>
-        <tr><td>Folk / Traditional</td><td>–</td><td>TONAS, Vocadito</td></tr>
+        <tr><td>Medieval</td><td>c. 500–1400</td><td>music21</td></tr>
+        <tr><td>Renaissance</td><td>c. 1400–1600</td><td>music21</td></tr>
+        <tr><td>Baroque</td><td>1600–1750</td><td>music21, MAESTRO</td></tr>
+        <tr><td>Classical</td><td>1750–1820</td><td>music21, MAESTRO</td></tr>
+        <tr><td>Romantic</td><td>1820–1900</td><td>music21, MAESTRO</td></tr>
+        <tr><td>20th Century / Modern</td><td>1900–present</td><td>music21, MAESTRO</td></tr>
       </tbody>
     </table></div>
 
     <h3 class="rv" style="margin-top:40px">Tools</h3>
     <div class="chips rv">
-      <span class="chip">music21</span><span class="chip">librosa</span><span class="chip">MuseScore</span><span class="chip">Tony</span><span class="chip">AnthemScore</span><span class="chip">MusicXML</span><span class="chip">Transformers</span><span class="chip">Logistic regression</span>
+      <span class="chip">music21</span><span class="chip">Audiveris</span><span class="chip">MusicXML</span><span class="chip">Transformers</span><span class="chip">Logistic regression</span>
     </div>
 
   </div>
@@ -386,6 +387,9 @@ footer a{color:#ffc5d6}
     <div class="eyebrow">Findings and Implications</div>
     <h2 class="rv">What the results <em>show</em></h2>
     <div class="grid g3 rv" style="margin-top:34px">
+      <div class="card"><h3>OMR results</h3><p class="muted">Across 18 scored pages, pooled note-level precision was 84.1% and recall was 80.8%.</p></div>
+      <div class="card"><h3>Period classification</h3><p class="muted">BERT reached 0.88 macro F1. The token-count baseline reached 0.84.</p></div>
+      <div class="card"><h3>Mood classification</h3><p class="muted">On EMOPIA, BERT reached 0.52 macro F1. The token-count baseline reached 0.42.</p></div>
       <div class="card"><h3>Recommendation ratings</h3><p class="muted">Label + embeddings received the highest average listening rating (3.93/5), followed by Label-only (3.55/5) and Random (3.01/5).</p></div>
       <div class="card"><h3>Mood annotation agreement</h3><p class="muted">Pairwise Cohen’s kappa was 0.34 and Fleiss’ kappa was 0.33. A strict majority label was available for 24 of 48 pieces; 24 ties were left unlabeled.</p></div>
       <div class="card"><h3>Mood model comparison</h3><p class="muted">On the 24 pieces with a non-tied human label, the model reached 37.5% accuracy and 0.243 macro F1. Treat this as an exploratory result because tied pieces were excluded.</p></div>
@@ -488,10 +492,10 @@ footer a{color:#ffc5d6}
     <div class="eyebrow">Team</div>
     <h2 class="rv">Who does <em>what</em></h2>
     <div class="grid g4 rv" style="margin-top:28px">
-      <div class="card"><h3>Royce Gopaul</h3><p class="muted">Model development and baselines. Feature-importance analysis.</p></div>
-      <div class="card"><h3>Shahd Kamal</h3><p class="muted">Symbolic representation and preprocessing. Data splits and the model input pipeline.</p></div>
-      <div class="card"><h3>Rachel Te</h3><p class="muted">Data collection and transcription. Transcription quality checks.</p></div>
-      <div class="card"><h3>Catherine Yi</h3><p class="muted">Agentic system and recommendation. Final report and presentation lead.</p></div>
+      <div class="card"><h3>Royce Gopaul</h3><p class="muted">Built the tokenization, classification, and baseline pipeline; conducted model analyses.</p></div>
+      <div class="card"><h3>Shahd Kamal</h3><p class="muted">Developed the OMR workflow with Rachel, prepared page-level score outputs, and implemented the website.</p></div>
+      <div class="card"><h3>Rachel Te</h3><p class="muted">Developed the OMR workflow with Shahd and prepared page-level score outputs.</p></div>
+      <div class="card"><h3>Catherine Yi</h3><p class="muted">Developed the mood-label scheme and annotation and recommender evaluation workflows; integrated the demo, cleaned OMR outputs, and led the report.</p></div>
     </div>
     <!-- Team focus block: edit freely -->
     <div class="card rv" style="margin-top:26px;max-width:760px">
@@ -542,12 +546,12 @@ var PROCESS = [
   { date:"Done · Midterm presentation", title:"Sharpened the research questions", status:"done",
     text:"We split the project into two parts, wrote concrete research questions with a baseline, and defined mood and period labels with the symbolic cues behind each.",
     file:"documents/midterm-presentation.pptx", fileLabel:"Open the slides" },
-  { date:"Next · Part 1", title:"Run OMR and hand-correct ~10 pieces", status:"next",
-    text:"Measure the error rate and list the most common mistakes." },
-  { date:"Next · Part 2", title:"Build the token pipeline and baseline", status:"next",
-    text:"Parse with music21, split train and test by piece, and score the bag-of-tokens baseline." },
-  { date:"Next · Evaluation", title:"Model, recommendations, and human ratings", status:"next",
-    text:"Compare model and baseline on macro F1, then run the blind recommendation test." }
+  { date:"Done · Part 1", title:"Transcribed and evaluated 18 score pages", status:"done",
+    text:"Audiveris scores were checked against hand-corrected notation. Pooled note-level precision was 84.1% and recall was 80.8%." },
+  { date:"Done · Part 2", title:"Built the token pipeline, baselines, and BERT model", status:"done",
+    text:"Evaluated period and mood classification on held-out data. BERT macro F1 was 0.88 for period and 0.52 for mood; the token-count baseline scored 0.84 and 0.42." },
+  { date:"Done · Evaluation", title:"Completed recommendation and mood-label studies", status:"done",
+    text:"Compared recommendation systems with top-5 label matching and listener ratings, and analyzed mood-label agreement and model predictions." }
   // ← paste new process entries here (keep the comma after the previous one)
 ];
 
